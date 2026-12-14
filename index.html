@@ -1090,8 +1090,8 @@ document.addEventListener('click',e=>{
  closeWordPop();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeWordPop()});
-window.addEventListener('scroll',()=>{if(!popEl||popEl.hidden)return;placeWordPop(popWordEl||popEl)},true);
-window.addEventListener('resize',()=>{if(popEl&&!popEl.hidden)placeWordPop(popWordEl||popEl)});
+window.addEventListener('scroll',e=>{if(!popEl||popEl.hidden||!popWordEl)return;if(e.target&&e.target.nodeType===1&&popEl.contains(e.target))return;placeWordPop(popWordEl)},true);
+window.addEventListener('resize',()=>{if(popEl&&!popEl.hidden&&popWordEl)placeWordPop(popWordEl)});
 window.addEventListener('hashchange',closeWordPop);
 saveWords();
 const lineNow=()=>state.pending||scriptFor(state)[state.line];
