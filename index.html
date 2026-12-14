@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111b29">
 <title>The Raven’s Oath · 寒鸦之誓</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230c1420'/><text x='16' y='23' font-size='19' font-family='Georgia,serif' text-anchor='middle' fill='%23d9b46d'>R</text></svg>">
 <style>:root{--gold:#f4d59b;--ivory:#fffaed;--line:#d9c09666;--ink:#0e1c29;--font:21px;--serif:"Baskerville","Iowan Old Style","Georgia","Times New Roman","Songti SC",serif;--sans:"Avenir Next","PingFang SC",system-ui,sans-serif;--pad:clamp(20px,4vw,62px);--top:max(26px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
 *{box-sizing:border-box}
 [hidden]{display:none!important}body{margin:0;background:#101925;color:var(--ivory);font:14px var(--sans);-webkit-font-smoothing:antialiased}
@@ -212,6 +213,19 @@ input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
 
 .cover-screen{background-size:cover;background-position:center center}
 @media(max-width:600px){.cover-screen{background-position:46% center}.cover-content{padding:18px 20px}}
+/* ===== 逐句朗读 + 单词收藏 ===== */
+#line-text .w{cursor:pointer;border-radius:3px;padding:0 1px;transition:background .12s}
+#line-text .w:hover{background:rgba(255,255,255,.16)}
+#line-text .w.mine{background:rgba(217,180,109,.32);box-shadow:0 1px 0 rgba(217,180,109,.85)}
+#words{position:relative}
+#words.has-word::after{content:'';position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:#d9b46d}
+.speech-row{display:flex;align-items:center;gap:9px;font-size:14px;line-height:1.5;cursor:pointer}
+.speech-row input{width:16px;height:16px;accent-color:#d9b46d}
+.word-item h3{display:flex;align-items:center;gap:8px}
+.word-item .say{border:0;background:none;color:inherit;font-size:15px;cursor:pointer;opacity:.65;padding:0}
+.word-item .say:hover{opacity:1}
+.word-ctx{font-style:italic;opacity:.85;margin:4px 0 0}
+.word-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
 </style>
 </head>
 <body>
@@ -225,6 +239,7 @@ input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
    <button id="chapters" title="章节与文化卡" aria-label="章节与文化卡">章节</button>
    <button id="history" title="对话记录" aria-label="对话记录" data-icon="book"></button>
    <button id="save" title="存档与读档" aria-label="存档与读档" data-icon="bookmark"></button>
+   <button id="words" title="单词本" aria-label="单词本">词</button>
    <button id="settings" aria-label="阅读设置" title="阅读设置" data-icon="settings"></button>
   </nav>
   <section class="hud" aria-label="主角与任务">
@@ -808,6 +823,37 @@ function persist(slot='auto'){
  return store(slot,{node,route,line,pending:!!pending,time:Date.now()});
 }
 const voiceAudio=new Audio();
+// ===== 逐句朗读：210 句预生成音频，按（说话人|原文）FNV-1a 哈希定位 =====
+const voiceEnc=new TextEncoder();
+let speechOn=read('speech')!==false, voiced=null, voiceTimer=null, armed=false;
+function voiceKey(s){let h=2166136261;for(const b of voiceEnc.encode(s)){h^=b;h=Math.imul(h,16777619)>>>0}return 'v'+h.toString(16).padStart(8,'0')}
+function stopVoice(){clearTimeout(voiceTimer);if(!voiceAudio.paused)voiceAudio.pause();voiceAudio.currentTime=0}
+function playLine(l){if(!l||!l.en)return;voiceAudio.src='audio/'+voiceKey((l.who||'narrator')+'|'+l.en)+'.mp3';voiceAudio.play().catch(()=>say('无法播放配音，请检查设备声音设置'))}
+function cueVoice(l){if(!speechOn||!armed||!l||!l.en)return;const id=state.node+'/'+state.line+'/'+(state.pending?'p':'l');if(id===voiced)return;voiced=id;stopVoice();voiceTimer=setTimeout(()=>playLine(l),160)}
+document.addEventListener('pointerdown',()=>{armed=true},{once:true,capture:true});
+// ===== 单词收藏 =====
+let words=Array.isArray(read('words'))?read('words'):[], wordSet=new Set(words.map(w=>w.w));
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function saveWords(){store('words',words);const b=$('words');if(b){b.title='单词本'+(words.length?'（'+words.length+' 个）':'');b.classList.toggle('has-word',words.length>0)}}
+function markLine(){for(const el of $('line-text').querySelectorAll('.w'))el.classList.toggle('mine',wordSet.has(el.dataset.w))}
+function renderLine(text){
+ const box=$('line-text');
+ if(!text){box.textContent='';return}
+ let html='',last=0;
+ for(const m of text.matchAll(/[A-Za-z][A-Za-z\u2019'\-]*/g)){
+  const w=m[0].toLowerCase();
+  html+=esc(text.slice(last,m.index))+'<span class="w'+(wordSet.has(w)?' mine':'')+'" data-w="'+esc(w)+'">'+esc(m[0])+'</span>';
+  last=m.index+m[0].length;
+ }
+ box.innerHTML=html+esc(text.slice(last));
+}
+function toggleWord(w,ctx){
+ if(!w)return;
+ if(wordSet.has(w)){words=words.filter(x=>x.w!==w);wordSet.delete(w);saveWords();markLine();say('已移出单词本 '+w)}
+ else{words.unshift({w:w,ctx:ctx||'',node:state.node,time:Date.now()});wordSet.add(w);saveWords();markLine();say('已收藏 '+w+'　点顶部「词」查看')}
+}
+function sayWord(w){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';u.rate=.82;speechSynthesis.speak(u)}catch(e){say('当前浏览器不支持单词发音')}}
+saveWords();
 const lineNow=()=>state.pending||scriptFor(state)[state.line];
 for(const l of transcript()){if(l.who && cast[l.who]) seen.add(l.who);if(l.bg && places[l.bg])galleryScenes.add(l.bg);}
 store('galleryScenes',[...galleryScenes]);
@@ -851,7 +897,7 @@ function showTranslation(on){
 }
 function render(){
  const l=lineNow(),bg=currentBG(),lines=scriptFor(state),chapter=scripts[state.node],final=endings[state.node];
- voiceAudio.pause();voiceAudio.currentTime=0; $('voice').disabled=!(book.id==='raven' && state.node==='mourning' && !state.pending && state.line<3); $('voice').title=$('voice').disabled?'这句配音尚未制作':'播放当前配音';
+ stopVoice(); $('voice').disabled=!l; $('voice').title=l?'重听这一句':'当前没有可朗读的台词'; if(l&&speechOn)cueVoice(l);
  if(l?.who && cast[l.who] && !seen.has(l.who)){seen.add(l.who);store('seen',[...seen])}
  if(bg && places[bg] && !galleryScenes.has(bg)){galleryScenes.add(bg);store('galleryScenes',[...galleryScenes])}
  hud();
@@ -876,7 +922,7 @@ function render(){
  if(l){
   $('scene-tag').textContent=loc();
   $('speaker').textContent=l.who?cast[l.who][0]:'';
-  $('line-text').textContent=l.en;
+  renderLine(l.en);
   $('translation').textContent=(l.who?cast[l.who][1]+'　':'')+l.zh;
   showTranslation(false);
   $('back').disabled=state.line===0&&!state.route.length;
@@ -942,7 +988,7 @@ function transcript(){
  return log;
 }
 function modal(type){
- $('title').textContent=({profile:'人物志',quest:'任务手记',settings:'阅读设置',history:'对话与抉择',save:'存档与读档',restart:'重新开始',load:'读取存档'})[type];
+ $('title').textContent=({profile:'人物志',quest:'任务手记',settings:'阅读设置',history:'对话与抉择',save:'存档与读档',restart:'重新开始',load:'读取存档',words:'单词本'})[type];
  const box=$('body');box.replaceChildren();
  if(type==='profile'){
   box.innerHTML=`<div class="grid">${numbers(state)}</div>`+Object.entries(cast).filter(([id])=>book.players.includes(id)).map(([id,[name,cn,role,bio]])=>seen.has(id)?`<article class="bio"><img data-person="${id}" alt=""><div><small>${cn} · ${role}</small><h3>${name}</h3><p>${bio}</p></div></article>`:`<article class="bio"><div class="unknown-person" aria-hidden="true">?</div><div><h3>???</h3><p>尚未遇见</p></div></article>`).join('');
@@ -961,9 +1007,21 @@ function modal(type){
   <p>点英文原句或「继续」往下读。点「译」展开中文，再点「收」合上。翻译不会推进剧情。选项最右侧可以单独翻译。</p>
   <p>← 和 → 可逐句回退或前进。按 T 翻译，数字键 1–5 选择。属性旁的箭头可以展开关系和粮食，点人物头像查看人物志。</p>
   <p>每一步自动保存。书签按钮可以另存一个进度。存档只在当前浏览器、当前文件中使用。</p>
+  <label class="speech-row"><input type="checkbox" id="speech"> 推进时自动朗读（210 句均有配音，点「▶ 听」可重听）</label>
+  <p>阅读时点任意英文单词即可收藏，顶部「词」按钮打开单词本。</p>
   <button class="action" id="restart">重新开始</button>`;
   $('font').oninput=e=>{font=+e.target.value;$('size').textContent=font;setSize();store('size',font)};
+  $('speech').checked=speechOn;$('speech').onchange=e=>{speechOn=e.target.checked;store('speech',speechOn);if(speechOn){armed=true;voiced=null;cueVoice(lineNow())}else stopVoice()};
   $('restart').onclick=()=>modal('restart');
+ }else if(type==='words'){
+  if(!words.length){
+   box.innerHTML='<p>还没有收藏的单词。阅读时点任意英文单词，就会收进这个单词本。</p>';
+  }else{
+   box.innerHTML='<p>共 '+words.length+' 个单词。点 ♪ 听发音，「移出」取消收藏。</p>'+words.map(x=>'<article class="word-item"><h3 lang="en">'+esc(x.w)+' <button class="say" data-say="'+esc(x.w)+'" aria-label="朗读 '+esc(x.w)+'">♪</button></h3><p class="word-ctx" lang="en">'+esc(x.ctx)+'</p><div class="word-tools"><button class="action" data-del="'+esc(x.w)+'">移出单词本</button></div></article>').join('')+'<div class="word-tools"><button class="action" id="words-clear">清空单词本</button></div>';
+   for(const b of box.querySelectorAll('[data-say]'))b.onclick=()=>sayWord(b.dataset.say);
+   for(const b of box.querySelectorAll('[data-del]'))b.onclick=()=>{toggleWord(b.dataset.del,'');modal('words')};
+   $('words-clear').onclick=()=>{if(!words.length)return;if(!window.confirm('清空单词本里的 '+words.length+' 个单词？'))return;words=[];wordSet=new Set();saveWords();markLine();modal('words')};
+  }
  }else if(type==='save'){
   const slot=read('bookmark'),s=unpack(slot);
   box.innerHTML=`<p>当前进度 · ${point(state)}</p><p>逐句自动保存，另存的书签不会随剧情前进。</p>
@@ -987,13 +1045,14 @@ function modal(type){
 }
 function point(s){return scripts[s.node].title+' · '+(s.pending?'选择回应':s.line<scriptFor(s).length?'第 '+(s.line+1)+' 句':endings[s.node]?'结局':'选择')}
 function setSize(){document.documentElement.style.setProperty('--font',font+'px')}
-$('voice').onclick=()=>{if($('voice').disabled)return;const id='mourning-'+state.line;voiceAudio.src=typeof voiceEmbedded==='undefined'?'audio/'+id+'.wav':voiceEmbedded[id];voiceAudio.play().catch(()=>say('无法播放配音，请检查设备声音设置'));};
+$('voice').onclick=()=>{const l=lineNow();if(!l)return;armed=true;playLine(l)};
 $('line-button').onclick=$('next').onclick=step;
+$('line-text').addEventListener('click',e=>{const el=e.target.closest('.w');if(!el)return;e.stopPropagation();e.preventDefault();armed=true;toggleWord(el.dataset.w,lineNow()?.en||'');});
 $('back').onclick=$('return').onclick=undo;
 $('translate').onclick=()=>showTranslation($('translation').hidden);
 $('expand').onclick=()=>{expanded=!expanded;hud()};
 $('identity').onclick=()=>modal('profile');
-for(const b of ['quest','history','save','settings','profile'])$(b).onclick=()=>modal(b);
+for(const b of ['quest','history','save','settings','profile','words'])$(b).onclick=()=>modal(b);
 $('close').onclick=()=>$('modal').close();
 $('gallery').onclick=()=>{
  $('title').textContent='场景相册';
