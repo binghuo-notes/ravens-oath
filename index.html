@@ -234,6 +234,10 @@ input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
 .controls{padding-top:9px}
 @media(max-height:715px){#line-button{padding:3px 0 5px;min-height:0}}
 @media(max-height:520px) and (orientation:landscape){#dialogue,.talking #dialogue{padding-top:7px}.controls{padding-top:6px}}
+/* ===== 对话框收成居中的一条，不再通铺全宽 ===== */
+#dialogue{bottom:max(14px,env(safe-area-inset-bottom));width:min(1000px,calc(100% - 24px));margin-inline:auto;padding-left:20px;padding-right:20px;border:1px solid #c8b68c4d;border-radius:14px;box-shadow:0 10px 30px #050c1659;background:linear-gradient(#0b1623d9,#0a1421f2)}
+.talking #dialogue{background:linear-gradient(105deg,#f9f4e9e6,#f6f3eae0 55%,#e3eae7da);border:1px solid #b89c67a6;box-shadow:0 10px 30px #050c1633}
+@media(max-width:540px){#dialogue{width:calc(100% - 16px);padding-left:14px;padding-right:14px;border-radius:12px}}
 </style>
 </head>
 <body>
