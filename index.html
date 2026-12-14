@@ -119,11 +119,13 @@ input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
 }
 @media(max-width:940px){
  :root{--top:max(14px,env(safe-area-inset-top));--foot:max(16px,env(safe-area-inset-bottom));--pad:5vw}
- header{display:grid;grid-template-columns:1fr auto;gap:13px}
+ header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:13px}
+ header nav{min-width:0;flex-wrap:wrap;justify-content:flex-end}
  .masthead{position:static;transform:none;align-self:center;letter-spacing:.12em;font-size:clamp(13px,3.6vw,18px);text-shadow:0 1px 4px #000,0 0 10px #342226}
  .ornament{display:none}nav{order:0;gap:8px}nav button{width:36px;height:36px}nav svg{width:18px;height:18px}
- .hud{grid-column:1/-1;width:min(100%,380px);padding:10px 15px}
+ .hud{grid-column:1/-1;width:min(100%,380px);max-width:100%;padding:10px 15px}
  #primary,#extra{margin-top:9px;padding-top:9px}
+ #primary{flex-wrap:wrap;gap:6px 12px}
  #profile{width:48px}#identity{font-size:19px}.who{gap:12px}
  #actor,#actor[data-id]{left:45%;height:82%;bottom:-6%}
  #actor[data-id=ada]{left:55%}
