@@ -239,6 +239,7 @@ input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
    <button id="chapters" title="章节与文化卡" aria-label="章节与文化卡">章节</button>
    <button id="history" title="对话记录" aria-label="对话记录" data-icon="book"></button>
    <button id="save" title="存档与读档" aria-label="存档与读档" data-icon="bookmark"></button>
+   <button id="music" title="背景音乐" aria-label="背景音乐"></button>
    <button id="words" title="单词本" aria-label="单词本">词</button>
    <button id="settings" aria-label="阅读设置" title="阅读设置" data-icon="settings"></button>
   </nav>
@@ -800,6 +801,67 @@ function read(k){try{return JSON.parse(localStorage.getItem(key+k))}catch{return
 function store(k,v){try{localStorage.setItem(key+k,JSON.stringify(v));return true}catch{return false}}
 let timer;
 function say(msg){$('toast').textContent=msg;$('toast').classList.add('on');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('on'),2500)}
+
+/* 背景音乐：七首曲目随场景切换（音频外挂 audio/bgm/*.mp3） */
+const score=(()=>{
+ const names={bells:'未响的第七声',court:'长桌两端',hearth:'炉边余温',ink:'墨迹未干',tower:'西塔暮色',mill:'水轮初转',light:'融雪'};
+ const scenes={envoy:'court',stores:'hearth',seed:'hearth',gate:'court',uncle:'bells',archive:'ink',roll:'ink',brother:'tower',tovan:'ink',night:'ink',council:'court',pact:'tower',regent:'court',ward:'ink',charter:'hearth',crown:'tower',endCrown:'tower',endPact:'light',endRegent:'ink',endCharter:'light',endWard:'bells',wheel:'mill',book:'ink',kitchenDay:'hearth',meeting:'court',dusk:'tower',riverEnd:'light',ovenEnd:'hearth',soupEnd:'tower'};
+ const url=id=>'audio/bgm/'+id+'.mp3';
+ const btn=$('music'),raw={},cache={};
+ let ctx,master,playing,target='bells',busy='',muted=false,volume=32;
+ try{muted=read('mute')===true;volume=Number(read('volume'))||32}catch{}
+ function ui(){
+  const label=muted?'开启音乐':'静音';
+  btn.title=label+' · '+names[target];btn.setAttribute('aria-label',label);btn.setAttribute('aria-pressed',String(!muted));
+  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17V5l11-2v12M10 9l11-2M10 17a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M21 15a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"/>'+(muted?'<path d="M2 2l20 20"/>':'')+'</svg>';
+  if(master)master.gain.setTargetAtTime(muted?0:volume/100,ctx.currentTime,.055);
+  try{store('mute',muted);store('volume',volume)}catch{}
+ }
+ function load(id){
+  if(!raw[id])raw[id]=fetch(url(id)).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>{raw[id]=b;return b}).catch(e=>{delete raw[id];throw e});
+  return raw[id];
+ }
+ async function play(){
+  if(!ctx||muted||document.hidden||playing?.id===target||busy===target)return;
+  const id=target;busy=id;
+  try{
+   if(!cache[id]){cache[id]=await ctx.decodeAudioData(await load(id));delete raw[id]}
+   if(target!==id||muted||document.hidden||playing?.id===id)return;
+   const at=ctx.currentTime,src=ctx.createBufferSource(),gain=ctx.createGain();
+   src.buffer=cache[id];src.loop=true;src.connect(gain).connect(master);
+   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(1,at+(playing?1.65:.55));
+   if(playing){
+    const old=playing,g=old.gain.gain;
+    const v=g.value;g.cancelScheduledValues(at);g.setValueAtTime(v,at);g.linearRampToValueAtTime(0,at+1.65);old.src.stop(at+1.7);
+   }
+   src.start();playing={id,src,gain};
+  }catch(err){delete cache[id];console.warn(err);say('音乐未能加载，请重新开启音乐')}
+  finally{if(busy===id)busy=''}
+ }
+ function unlock(){
+  if(muted||document.hidden)return;
+  try{
+   if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);master.gain.value=volume/100}
+   if(ctx.state!=='running')ctx.resume().catch(()=>{});
+   play()
+  }catch{muted=true;ui();say('此浏览器不支持背景音乐')}
+ }
+ for(const event of ['click','keydown'])document.addEventListener(event,e=>{if(!btn.contains(e.target))unlock()},true);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)ctx?.suspend();else if(ctx)unlock()});
+ btn.onclick=()=>{muted=!muted;ui();if(!muted)unlock();say(muted?'音乐已静音':'正在播放 · '+names[target])};
+ ui();
+ setTimeout(()=>{load(target).catch(()=>{})},2600);
+ return {
+  follow(node,bg){const id=node==='mourning'?(bg==='hall'?'court':'bells'):scenes[node]||'bells';if(target!==id){target=id;ui();play()}},
+  settings(el){
+   el.insertAdjacentHTML('afterbegin','<label>音乐音量　<output id="volLabel"></output>　·　'+names[target]+'<input type="range" min="0" max="100" id="vol"></label>');
+   const vol=document.getElementById('vol'),label=document.getElementById('volLabel');
+   vol.value=muted?0:volume;label.textContent=vol.value+'%';
+   vol.oninput=()=>{muted=+vol.value===0;if(!muted)volume=+vol.value;label.textContent=vol.value+'%';ui();unlock()};
+  }
+ };
+})();
+
 function unpack(x){
  if(!x)return null;
  const s=resumeRoute(x.route);
@@ -897,6 +959,7 @@ function showTranslation(on){
 }
 function render(){
  const l=lineNow(),bg=currentBG(),lines=scriptFor(state),chapter=scripts[state.node],final=endings[state.node];
+ score.follow(state.node,bg);
  stopVoice(); $('voice').disabled=!l; $('voice').title=l?'重听这一句':'当前没有可朗读的台词'; if(l&&speechOn)cueVoice(l);
  if(l?.who && cast[l.who] && !seen.has(l.who)){seen.add(l.who);store('seen',[...seen])}
  if(bg && places[bg] && !galleryScenes.has(bg)){galleryScenes.add(bg);store('galleryScenes',[...galleryScenes])}
@@ -1010,6 +1073,7 @@ function modal(type){
   <label class="speech-row"><input type="checkbox" id="speech"> 推进时自动朗读（210 句均有配音，点「▶ 听」可重听）</label>
   <p>阅读时点任意英文单词即可收藏，顶部「词」按钮打开单词本。</p>
   <button class="action" id="restart">重新开始</button>`;
+  score.settings(box);
   $('font').oninput=e=>{font=+e.target.value;$('size').textContent=font;setSize();store('size',font)};
   $('speech').checked=speechOn;$('speech').onchange=e=>{speechOn=e.target.checked;store('speech',speechOn);if(speechOn){armed=true;voiced=null;cueVoice(lineNow())}else stopVoice()};
   $('restart').onclick=()=>modal('restart');
