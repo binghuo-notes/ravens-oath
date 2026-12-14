@@ -226,6 +226,14 @@ input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
 .word-item .say:hover{opacity:1}
 .word-ctx{font-style:italic;opacity:.85;margin:4px 0 0}
 .word-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+/* ===== 对话框瘦身：面板只包住文字区，去掉多余留白 ===== */
+#dialogue,.talking #dialogue{padding-top:8px;padding-bottom:14px}
+#copy{max-height:min(43vh,210px)}
+#line-button{min-height:0;padding:3px 0 5px}
+#translation{padding:0 0 10px}
+.controls{padding-top:9px}
+@media(max-height:715px){#line-button{padding:3px 0 5px;min-height:0}}
+@media(max-height:520px) and (orientation:landscape){#dialogue,.talking #dialogue{padding-top:7px}.controls{padding-top:6px}}
 </style>
 </head>
 <body>
