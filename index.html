@@ -901,8 +901,22 @@ const voiceAudio=new Audio();
 const voiceEnc=new TextEncoder();
 let speechOn=read('speech')!==false, voiced=null, voiceTimer=null, armed=false;
 function voiceKey(s){let h=2166136261;for(const b of voiceEnc.encode(s)){h^=b;h=Math.imul(h,16777619)>>>0}return 'v'+h.toString(16).padStart(8,'0')}
-function stopVoice(){clearTimeout(voiceTimer);if(!voiceAudio.paused)voiceAudio.pause();voiceAudio.currentTime=0}
-function playLine(l){if(!l||!l.en)return;voiceAudio.src='audio/'+voiceKey((l.who||'narrator')+'|'+l.en)+'.mp3';voiceAudio.play().catch(()=>say('无法播放配音，请检查设备声音设置'))}
+function stopVoice(){clearTimeout(voiceTimer);if(!voiceAudio.paused)voiceAudio.pause();try{voiceAudio.currentTime=0}catch(e){}}
+function playLine(l){
+  if(!l||!l.en)return;
+  const url='audio/'+voiceKey((l.who||'narrator')+'|'+l.en)+'.mp3';
+  if(!voiceAudio.src.endsWith(url))voiceAudio.src=url;
+  try{voiceAudio.currentTime=0}catch(e){}
+  const pr=voiceAudio.play();
+  if(pr&&pr.catch)pr.catch(err=>{
+    const name=(err&&err.name)||'';
+    if(name==='AbortError')return;                                   // 换句打断，属正常
+    if(name==='NotAllowedError'){armed=false;say('请先轻点一下页面，再点 ▶ 听 播放配音');return}
+    console.warn('[voice]',name,(err&&err.message)||'');
+    say('配音未能播放：'+name);
+  });
+}
+voiceAudio.addEventListener('error',()=>{console.warn('[voice] load fail',voiceAudio.src);say('这句的配音文件没能加载，请检查网络')});
 function cueVoice(l){if(!speechOn||!armed||!l||!l.en)return;const id=state.node+'/'+state.line+'/'+(state.pending?'p':'l');if(id===voiced)return;voiced=id;stopVoice();voiceTimer=setTimeout(()=>playLine(l),160)}
 document.addEventListener('pointerdown',()=>{armed=true},{once:true,capture:true});
 // ===== 单词收藏 =====
