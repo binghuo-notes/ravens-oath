@@ -901,10 +901,28 @@ const voiceAudio=new Audio();
 const voiceEnc=new TextEncoder();
 let speechOn=read('speech')!==false, voiced=null, voiceTimer=null, armed=false;
 function voiceKey(s){let h=2166136261;for(const b of voiceEnc.encode(s)){h^=b;h=Math.imul(h,16777619)>>>0}return 'v'+h.toString(16).padStart(8,'0')}
-function stopVoice(){clearTimeout(voiceTimer);if(!voiceAudio.paused)voiceAudio.pause();try{voiceAudio.currentTime=0}catch(e){}}
+// 说话人归一化：旁白统一为 narrator，带条件标记（?flag / !flag）的行只取角色名，与音频文件的命名保持一致
+function voiceWho(who){const w=String(who==null?'':who).trim();if(!w||w==='-')return 'narrator';return w.split(/\s+/)[0]}
+// 本地合成兜底：没有预生成音频的句子（如选项回应）用系统语音朗读，避免整句静音
+function voiceSpeak(text){
+  if(!text)return false;
+  try{
+    if(!('speechSynthesis' in window))return false;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='en-GB';u.rate=0.92;
+    const v=(speechSynthesis.getVoices()||[]).find(x=>/^en[-_]GB/i.test(x.lang));
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+    return true;
+  }catch(e){return false}
+}
+function stopVoice(){clearTimeout(voiceTimer);if(!voiceAudio.paused)voiceAudio.pause();try{voiceAudio.currentTime=0}catch(e){}try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
+let voiceTried=false;
 function playLine(l){
   if(!l||!l.en)return;
-  const url='audio/'+voiceKey((l.who||'narrator')+'|'+l.en)+'.mp3';
+  const url='audio/'+voiceKey(voiceWho(l.who)+'|'+l.en)+'.mp3';
+  voiceAudio.dataset.line=l.en;voiceTried=false;
   if(!voiceAudio.src.endsWith(url))voiceAudio.src=url;
   try{voiceAudio.currentTime=0}catch(e){}
   const pr=voiceAudio.play();
@@ -913,10 +931,15 @@ function playLine(l){
     if(name==='AbortError')return;                                   // 换句打断，属正常
     if(name==='NotAllowedError'){armed=false;say('请先轻点一下页面，再点 ▶ 听 播放配音');return}
     console.warn('[voice]',name,(err&&err.message)||'');
-    say('配音未能播放：'+name);
+    if(!voiceTried){voiceTried=true;voiceSpeak(voiceAudio.dataset.line)}   // 静默回退系统语音
   });
 }
-voiceAudio.addEventListener('error',()=>{console.warn('[voice] load fail',voiceAudio.src);say('这句的配音文件没能加载，请检查网络')});
+voiceAudio.addEventListener('error',()=>{
+  const text=voiceAudio.dataset.line||'';
+  if(!text)return;
+  console.warn('[voice] no mp3, fallback to speech',voiceAudio.src);
+  if(!voiceTried){voiceTried=true;voiceSpeak(text)}
+});
 function cueVoice(l){if(!speechOn||!armed||!l||!l.en)return;const id=state.node+'/'+state.line+'/'+(state.pending?'p':'l');if(id===voiced)return;voiced=id;stopVoice();voiceTimer=setTimeout(()=>playLine(l),160)}
 document.addEventListener('pointerdown',()=>{armed=true},{once:true,capture:true});
 // ===== 单词收藏 =====
