@@ -1495,19 +1495,23 @@ async function captureScene(){
  if(!epiOpen&&!$('actors').hidden&&$('actor').src){
   try{
    const im=await shotImage($('actor').src);
-   const s=Math.min((H*0.58)/im.height,(W*0.62)/im.width);
-   const dw=im.width*s,dh=im.height*s;
-   ctx.drawImage(im,W*0.76-dw/2,H*0.60-dh,dw,dh);
+   const host=$('actors'),hr=host.getBoundingClientRect(),ar=$('actor').getBoundingClientRect();
+   if(hr.width>0&&hr.height>0){
+    const s=W/hr.width,offY=(H-hr.height*s)/2;
+    const dw=ar.width*s,dh=ar.height*s;
+    const cx=(ar.left-hr.left+ar.width/2)*s;
+    const by=offY+(ar.top-hr.top+ar.height)*s;
+    ctx.drawImage(im,cx-dw/2,by-dh,dw,dh);
+   }
   }catch(e){}
  }
- const g=ctx.createLinearGradient(0,0,0,H);
- g.addColorStop(0,'rgba(8,16,26,.34)');g.addColorStop(.40,'rgba(8,16,26,.16)');g.addColorStop(.58,'rgba(6,12,20,.50)');g.addColorStop(.78,'rgba(5,11,18,.66)');g.addColorStop(1,'rgba(4,9,15,.76)');
- ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // 不铺整屏遮罩：文字改用描边+阴影保证可读，画面保持原色调
  const who=epiOpen?'':(l&&l.who&&cast[l.who]?cast[l.who][0]:'');
  const en=epiOpen?($('epi-title').textContent||''):(l?l.en:'');
  const zh=epiOpen?($('epi-cn').textContent||''):(l?(l.zh||''):'');
  ctx.textBaseline='alphabetic';
- ctx.fillStyle='#c8a86a';ctx.font='20px '+serif;ctx.fillText("The Raven's Oath",pad,pad+6);
+ const ink=(t,x0,y0,lw,c)=>{ctx.lineJoin='round';ctx.miterLimit=2;ctx.strokeStyle='rgba(5,9,15,.62)';ctx.lineWidth=lw;ctx.strokeText(t,x0,y0);ctx.fillStyle=c;ctx.fillText(t,x0,y0)};
+ ctx.font='20px '+serif;ink("The Raven's Oath",pad,pad+6,6,'#c8a86a');
  const maxW=W-pad*2;
  let size=42,enLines=[],zhLines=[],zs=26,need=0;
  for(;size>=24;size-=2){
@@ -1518,13 +1522,16 @@ async function captureScene(){
   if(H*0.58+need<=H-pad-34)break;
  }
  let y=Math.max(H-pad-34-need,H*0.58);
- if(who){ctx.fillStyle='#c8a86a';ctx.font='24px '+serif;ctx.fillText(who,pad,y);y+=46}
- ctx.shadowColor='rgba(0,0,0,.62)';ctx.shadowBlur=14;ctx.shadowOffsetY=2;
- ctx.font=size+'px '+serif;ctx.fillStyle='#f7f1e3';
- for(const ln of enLines){y+=size*1.42;ctx.fillText(ln,pad,y)}
+ const gTop=Math.max(0,y-170),gg=ctx.createLinearGradient(0,gTop,0,H);
+ gg.addColorStop(0,'rgba(6,12,20,0)');gg.addColorStop(.5,'rgba(6,12,20,.18)');gg.addColorStop(1,'rgba(6,12,20,.42)');
+ ctx.fillStyle=gg;ctx.fillRect(0,gTop,W,H-gTop);
+ if(who){ctx.font='24px '+serif;ink(who,pad,y,5,'#c8a86a');y+=46}
+ ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=16;ctx.shadowOffsetY=3;
+ ctx.font=size+'px '+serif;
+ for(const ln of enLines){y+=size*1.42;ink(ln,pad,y,Math.max(4,size*0.11),'#fbf6ea')}
  if(zhLines.length){
-  y+=30;ctx.font=zs+'px '+serif;ctx.fillStyle='#c6d2d6';
-  for(const ln of zhLines){y+=zs*1.7;ctx.fillText(ln,pad,y)}
+  y+=30;ctx.font=zs+'px '+serif;
+  for(const ln of zhLines){y+=zs*1.7;ink(ln,pad,y,Math.max(4,zs*0.14),'#e4edf0')}
  }
  ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
  shotURL=cv.toDataURL('image/png');
