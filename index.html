@@ -31,7 +31,6 @@ nav{order:2;display:flex;gap:10px}
 nav button,.controls button,.tr,#close{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);color:var(--gold)}
 nav button,.hud,#delta{background:linear-gradient(118deg,#101e30ec,#102230ce);box-shadow:0 6px 22px #080e1b29;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .hud{width:min(358px,36vw);border:1px solid var(--line);border-radius:12px;padding:13px 17px 11px}
-body.hud-off .hud{display:none}
 .shot-frame{margin:0 0 14px}
 .shot-frame img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0a1420}
 .shot-tip{font-size:12px;color:#9fb0b6}
@@ -313,7 +312,6 @@ input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
    <button id="music" title="背景音乐" aria-label="背景音乐"></button>
    <button id="words" title="单词本" aria-label="单词本">词</button>
    <button id="shot" title="截图：台词与人物与场景" aria-label="截图">截</button>
-   <button id="hud-toggle" title="隐藏顶部人物框" aria-label="隐藏顶部人物框">隐</button>
    <button id="settings" aria-label="阅读设置" title="阅读设置" data-icon="settings"></button>
   </nav>
   <section class="hud" aria-label="主角与任务">
@@ -700,7 +698,8 @@ const ravenChoices={
  C('seed','closed','resolve','Only the children and the hurt come in.','只让孩子和伤者进来。','brother','I will take my blanket outside. Someone can use it.','我把毯子拿到外面去。总有人用得上。')],
  seed:[
  C('gate','seed','insight','Keep the six sacks for spring.','六袋种粮留给开春。','mara','Tie the last knot yourself. You will see if anyone touches it.','最后一个结你自己打。谁动过，你一眼就看得出来。'),
- C('gate','grind','food','Grind the seed and bake bread tonight.','把种粮磨了，今晚烤面包。','mara','I will do it. In April you can tell them yourself.','我照办。到了四月，你自己去跟他们说。')],
+ C('gate','grind','food','Grind the seed and bake bread tonight.','把种粮磨了，今晚烤面包。','mara','I will do it. In April you can tell them yourself.','我照办。到了四月，你自己去跟他们说。'),
+ C('gate','halfSeed','resolve','Split the sacks. Three to the ovens, three for spring.','分开用。三袋下炉，三袋留种。','mara','Half a spring is still a spring. I will chalk the count on the sacks.','半个春天也是春天。袋子上我用粉笔写明数目。')],
  gate:[
  C('uncle','limited','guard','Let Lodren in with ten riders. The rest wait outside.','让叔父带十名骑兵进来，其余留在外面。','uncle','Ten, then. You count just like your mother.','十个就十个。你算起数来真像你母亲。'),
  C('uncle','armyInside','food','Open the gates to the wagons and the riders.','城门大开，粮车和骑兵都放进来。',null,'The wagons roll to the stores. The riders ride straight for the east tower.','粮车驶向粮仓。骑兵却直奔东塔。'),
@@ -715,14 +714,16 @@ const ravenChoices={
  C('roll','sealed','kin','Seal it away. Let your father keep his name.','封存起来，让父亲保住名声。',null,'Elin warms the wax in his hands before you press the seal.','埃林用掌心把蜡捂软，你才按下印章。')],
  roll:[
  C('brother','roll','empathy','Let Oren read the debts aloud at council.','让奥伦在议事时把欠账念出来。','oren','I will need my good glasses. Some names are very small.','那得找出我那副好眼镜。有些名字写得太小。'),
- C('brother','private','insight','Keep the debts quiet until harvest.','欠账的事压到秋收以后。','oren','Then I will leave another column empty.','那我再留一栏空白。')],
+ C('brother','private','insight','Keep the debts quiet until harvest.','欠账的事压到秋收以后。','oren','Then I will leave another column empty.','那我再留一栏空白。'),
+ C('brother','copy','kin','Have Oren copy the ledger for Elin before the council.','议事之前，让奥伦替埃林抄一份账簿。','oren','Two columns, then. What we owe, and what is owed to us.','那就分两栏。我们欠人的，人欠我们的。')],
  brother:[
  C('tovan','partner','kin','Ask Elin to stay and rule with you.','请埃林留下，和你一起治理。','brother','Then I want my own chair at that table.','那我要在那张桌旁有自己的椅子。'),
  C('tovan','volunteer','crown','Send him to court, with the date of his return in writing.','送他出使王都，把归期写进文书。','brother','Three months. I want to be home before the river rises.','三个月。河水涨起来之前我要到家。'),
  C('tovan','escape','resolve','Help him slip west to your mother’s village.','帮他悄悄往西，去母亲的村子。',null,'By nightfall Elin is on the western road. Only his tracks in the snow.','入夜时，埃林已上了西去的路。雪地里只有他一行蹄印。')],
  tovan:[
  C('night','witness','empathy','Sign the lease and ask Tovan to speak.','签下租契，请托文出面作证。','tovan','I will be there at dawn. Can I bring her?','天一亮我就到。我能带她一起来吗？'),
- C('night','anon','insight','Keep his name out of it. Use the letter alone.','藏住他的名字，只用这封信。','tovan','Burn the envelope, please. My sister wrote the address.','信封请烧掉。地址是我妹妹写的。')],
+ C('night','anon','insight','Keep his name out of it. Use the letter alone.','藏住他的名字，只用这封信。','tovan','Burn the envelope, please. My sister wrote the address.','信封请烧掉。地址是我妹妹写的。'),
+ C('night','roster','guard','Put Tovan on the gate roster under your own name.','把托文写进值夜名册，署你自己的名字。','tovan','A night on the wall beats a night in the barn.','在城墙上守一夜，好过在草棚里睡一夜。')],
  night:[
  C('council','secured','resolve','Put Saef on the gate until morning.','天亮之前，城门交给赛芙。','captain','I will eat my breakfast there. Save me a crust.','我在门口吃早饭。给我留块面包边。'),
  C('council','paid','guard','Pay the riders in grain to stay out of it.','用粮抵饷，让骑兵别掺和。',null,'A rider sends back a warm loaf to say the deal is done.','一个骑兵送回一条热面包，算是成交了。',{food:1,insight:1}),
@@ -734,17 +735,25 @@ const ravenChoices={
  C('charter','charter','insight','Give the valley a charter for the seven mills.','给山谷的七座磨坊发一份特许状。','ada','Oren, a clean page. Mara, pull up a chair.','奥伦，翻一页空白。玛拉，搬把椅子来。',{empathy:3,seed:1,roll:1,witness:1}),
  C('regent','regent','food','Offer Lodren the regency for grain, three years only.','用摄政换粮，只给三年。',null,'You write the first day and the last day in ink.','你用墨水写下第一日和最后一日。')],
  pact:[
- C('endPact','signed','kin','Set the seal beside your brother’s name.','把印章盖在弟弟的名字旁边。',null,'The wax takes both names. Neither one is small.','封蜡上落下两个名字。谁也不比谁小。')],
+ C('endPact','signed','kin','Set the seal beside your brother’s name.','把印章盖在弟弟的名字旁边。',null,'The wax takes both names. Neither one is small.','封蜡上落下两个名字。谁也不比谁小。'),
+ C('regent','uncleTerms','food','Let Lodren keep the north three years, and the valley eats.','让叔父代掌北境三年，山谷有饭吃。',null,'You do not move your father’s chair. You turn it to face him.','父亲的椅子你没有挪，只是把它转向他。'),
+ C('charter','millClause','insight','Write the mills into the pact before the wax cools.','趁蜡还软，把磨坊写进盟约。','envoy','A charter inside a treaty. My clerks will hate the filing.','盟约里套一份特许状。我的文书会为归档发愁。')],
  regent:[
  C('ward','regency','food','Let Oren write the date, and leave it blank.','让奥伦写日期，先空着。',null,'Oren puts the pen down without touching the page.','奥伦放下笔，没碰那张纸。'),
- C('endRegent','signed','resolve','Sign for three years and keep the key yourself.','签下三年，钥匙自己收着。','captain','Three years. I will count them out loud if you like.','三年。你要是愿意，我一年一年数给你听。')],
+ C('endRegent','signed','resolve','Sign for three years and keep the key yourself.','签下三年，钥匙自己收着。','captain','Three years. I will count them out loud if you like.','三年。你要是愿意，我一年一年数给你听。'),
+ C('endCrown','surety','crown','Take the Queen’s surety and cut the regency to one year.','接受女王作保，把摄政压到一年。','envoy','Surety I can write before noon. One year I cannot.','作保，中午之前我就能写好。一年，我写不了。')],
  ward:[
- C('endWard','signed','kin','Keep the page blank. Rule as long as he allows it.','守着这张空白页，他说你行，你才坐得稳。',null,'Your uncle folds the page and puts it in his own sleeve.','叔父把那张纸折起来，收进自己的袖子。'),
- C('endWard','withheld','resolve','Fill in the date yourself and hand him the pen.','自己把日期填上，再把笔递回他手里。','captain','He will not like it. I will have the guard changed before dawn.','他不会高兴。天亮前我会把守卫换掉。')],
+ C('endWard','signed','kin','Sign once the last household has eaten.','等最后一户人家也吃上饭，再签字。',null,'You sign. Oren leaves the date blank.','你签下名字。奥伦没填那个日期。'),
+ C('endCrown','queensCopy','crown','Send for Veyn. Let the Queen hold that date, not your uncle.','把维恩请来。这个日子让女王来管，不让叔父管。',null,'Veyn arrives before the fire is lit and reads the empty line twice.','火还没生起来，维恩就到了。那行空白他读了两遍。'),
+ C('charter','millsFirst','insight','Put the mills in the valley’s hands before you sign.','签字之前，先把磨坊交到山谷手里。','oren','The charter first, then. I will need a second page.','那就先写特许状。我还得再要一页纸。')],
  crown:[
- C('endCrown','signed','insight','Sign the treaty with the date of his return.','签下条约，把归期写进去。',null,'Veyn reads the date aloud so the whole table hears it.','维恩把归期大声念了一遍，让整桌人都听见。')],
+ C('endCrown','signed','insight','Sign the treaty with the date of his return.','签下条约，把归期写进去。',null,'Veyn reads the date aloud so the whole table hears it.','维恩把归期大声念了一遍，让整桌人都听见。'),
+ C('regent','keepHome','kin','Keep Elin home and hand your uncle the three years.','把埃林留在家里，那三年给叔父。','uncle','Now you sound like your father. I will have the wagons loaded.','这话才像你父亲。我叫他们把车装满。'),
+ C('charter','millShare','insight','Let the Crown take its share at the mills, not at the granary.','让王室去磨坊分那一份，别动粮仓。','envoy','A longer walk for my clerks, a fairer count for your valley.','我的文书得多跑一段路，你们山谷的账倒干净了。')],
  charter:[
- C('endCharter','signed','empathy','Put every miller’s name on the charter.','把每个磨坊主的名字都写进特许状。','mara','Write small. There are a lot of us.','字写小点。我们人多。')],
+ C('endCharter','signed','empathy','Put every miller’s name on the charter.','把每个磨坊主的名字都写进特许状。','mara','Write small. There are a lot of us.','字写小点。我们人多。'),
+ C('regent','wagons','food','Take your uncle’s wagons and put the charter off a year.','收下叔父的粮车，特许状往后压一年。','uncle','The wagons are at the gate. They have been there since dawn.','粮车就在门口。天没亮就摆好了。'),
+ C('pact','sealedCouncil','guard','Seal the mills to a winter council instead of a charter.','不写特许状，改用冬季议会替磨坊作保。','mara','A seal from a table of five. I have signed worse paper.','五个人一张桌盖的章。我签过更糟的纸。')],
 };
 const ravenQuests=[
  // id, name, description, active nodes
@@ -785,7 +794,6 @@ oren|Shall I make you a clean copy?|要我再誊一份干净的吗？
 ada|No. I want to remember what dinner cost.|不用。我想记住这顿饭花了多少代价。
 -|In the silence after the sixth bell, you open a fresh ledger and begin to write down names.|第六声钟后的安静里，你翻开新账本，开始记下一个个名字。
 `);
-ravenChoices.ward=[C('endWard','signed','kin','Sign once the last household has eaten.','等最后一户人家也吃上饭，再签字。',null,'You sign. Oren leaves the date blank.','你签下名字。奥伦没填那个日期。')];
 ravenEndings.endWard=['空白的期限','You buy a winter of bread. Your uncle sets the date of your return.','你换来了一冬的口粮。何时还政，由叔父说了算。'];
 ravenQuests.at(-1)[3].push('ward');
 const holdTerm=s=>s.resolve>=2||s.guard>=2;
@@ -1460,22 +1468,6 @@ $('back').onclick=$('return').onclick=undo;
 $('remake').onclick=$('epi-remake').onclick=()=>modal('remake');
 $('translate').onclick=()=>showTranslation($('translation').hidden);
 $('expand').onclick=()=>{expanded=!expanded;hud()};
-/* 顶部人物框可收起 */
-function applyHudOff(){
- const off=read('hud')==='off';
- document.body.classList.toggle('hud-off',off);
- const b=$('hud-toggle');
- b.textContent=off?'显':'隐';
- b.title=off?'显示顶部人物框':'隐藏顶部人物框';
- b.setAttribute('aria-label',b.title);
-}
-$('hud-toggle').onclick=()=>{
- const off=read('hud')==='off';
- store('hud',off?'on':'off');
- applyHudOff();
- say(off?'顶部人物框已显示':'顶部人物框已隐藏');
-};
-applyHudOff();
 /* 截图：场景 + 人物 + 台词 */
 let shotURL='';
 function shotImage(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
