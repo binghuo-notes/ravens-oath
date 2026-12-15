@@ -100,7 +100,13 @@ dialog{padding:0;background:#0d1b28d9;color:var(--ivory);border:1px solid #c8b68
 dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#060f1ca6}
 .modal-title{display:flex;align-items:center;justify-content:space-between;padding:17px 22px;border-bottom:1px solid var(--line)}
 h2{font:21px var(--serif);letter-spacing:.09em;margin:0}
-#close{height:34px;width:34px}#body{padding:15px 22px 22px}
+#close{height:34px;width:34px}#body{padding:15px 22px 22px;min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cdb17c88 transparent}
+#body .rewind{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 14px;padding:13px 0}
+#body .rewind small{grid-column:1;color:#c9a86a;letter-spacing:.04em}
+#body .rewind h3{grid-column:1;font:19px/1.4 var(--serif);font-weight:400;color:#fff6e3;margin:5px 0 2px}
+#body .rewind p{grid-column:1;font-size:13px;line-height:1.6;color:#b9c8cc;margin:0}
+#body .rewind .word-tools{grid-column:2;grid-row:1 / span 3;margin:0}
+#body .rewind .action{font-size:12px;padding:8px 13px;margin:0;white-space:nowrap}
 article{padding:14px 0}article+article{border-top:1px solid #e8c99629}
 article small{color:var(--gold)}article .done{color:#acdfca}article .lost{color:#adbfc7}
 h3{margin:7px 0;font-weight:500;font-size:17px}
@@ -336,7 +342,7 @@ input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
  <section id="decision" hidden>
   <div id="list-header"><div id="place"></div><h1 id="prompt" lang="en"></h1></div>
   <div id="choices"></div>
-  <div id="list-bottom"><button id="return">‹　上一步</button><button id="all-zh">译　全部翻译</button></div>
+  <div id="list-bottom"><button id="return">‹　上一步</button><button id="remake">↺　重塑</button><button id="all-zh">译　全部翻译</button></div>
  </section>
 </main>
 <dialog id="modal"><div class="modal-title"><h2 id="title"></h2><button id="close" aria-label="关闭" data-icon="close"></button></div><div id="body"></div></dialog>
@@ -350,6 +356,7 @@ input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
   <div class="epi-body" id="epi-body"></div>
   <div class="epi-actions">
    <button class="action" id="epi-review">回顾抉择</button>
+   <button class="action" id="epi-remake">重塑抉择</button>
    <button class="action" id="epi-tasks">任务结果</button>
    <button class="action" id="epi-again">重新开始</button>
   </div>
@@ -392,227 +399,246 @@ function scene(id, day, title, place, raw) {
 }
 
 scene('mourning',1,'The Seventh Bell','bridge',`
--|The bell tolls six times for your father. There should be a seventh.|为父亲送葬的钟声响了六下。还差最后一下。
-brother|I paid the bell keeper to stop.|是我付钱让敲钟人停下的。
-ada|Elin. We buried him an hour ago.|埃林，父亲才下葬一个钟头。
-brother|At the seventh stroke, mourning ends. They can ask you for anything then.|第七声一响，丧仪就结束了。到时候，他们什么要求都能向你提。
-ada|Who’s waiting inside?|谁在里面等我？
-brother|The Queen’s envoy. He brought a spare horse.|女王的使者。他多牵了一匹马来。
+-|It began to snow the hour your father died. It has not stopped.|父亲断气那会儿开始下雪。到现在也没停。
+-|Six bells for a lord. The seventh ends the mourning.|领主下葬，敲六下。第七下响过，丧期就算完了。
+brother|I paid the bell keeper to stop at six.|我给了敲钟人钱，让他敲到六下就停。
+ada|Elin. We buried him an hour ago.|埃林，父亲一个钟头前才下葬。
+brother|At the seventh bell, anyone can ask you for anything.|第七下一响，谁都能来向你要东西。
+-|A rider comes up the causeway. Black cloak, hood up, snow on his shoulders.|一个骑马的人上了堤道。黑袍子，兜帽压得很低，肩上全是雪。
+brother|He asked for Father by name. Then he heard the bells and turned his horse.|他问了父亲的名字。听见钟声，就掉转马头走了。
+ada|A brother of the Watch?|守夜人的兄弟？
+brother|He would not say. He rode north again.|他不肯说。又往北去了。
+ada|Who is waiting inside?|里头是谁在等我？
+brother|The Queen's envoy. He brought a spare horse.|女王的使者。他还多牵了一匹马来。
 @hall
--|The man beside your father’s empty chair bows. He keeps his gloves on.|父亲的空椅旁站着一个男人。他欠身行礼，连手套都没摘。
-envoy|Lady Ada. Her Majesty is prepared to recognize you as ruler of Ravenhold.|艾妲小姐，女王陛下愿意承认你是寒鸦堡的领主。
-ada|Prepared to?|愿意？
-envoy|Your brother is to ride south with me as a pledge of your loyalty.|令弟须随我南下，以示你对王室的忠诚。
-brother|Ada, let me answer for myself.|艾妲，让我自己回答。
+-|The man beside your father's empty chair bows. His gloves stay on.|父亲那把空椅子旁边，男人欠身行礼，手套一直没摘。
+envoy|Lady Ada. Her Majesty will confirm you as ruler of Ravenhold.|艾妲小姐。陛下愿意确认你为寒鸦堡之主。
+ada|Will.|愿意。
+envoy|Your brother rides south with me. A pledge of your loyalty.|令弟随我南下。作为你效忠的担保。
+-|The letter asks for a lasting pledge. It never says Elin.|信上要的是长久的担保。一个字也没提埃林。
+-|There is a second page. The wax was opened and pressed shut again.|信还有第二页。封蜡被拆开过，又被人按了回去。
+brother|Ada. Let me answer for myself.|艾妲，让我自己回话。
 `);
 
 scene('envoy',1,'A Guest of the Queen','hall',`
-envoy ?courtesy|Thank you. As I was saying, a room has been made ready for him at court.|多谢。刚才说到，王宫里已经为他备好了房间。
-envoy ?refusal|At least let the young man hear what you’re turning down.|至少让这位年轻人听听，你替他推掉了什么。
-envoy|He’ll eat at the Queen’s table and study with her sons.|他会同女王一道用膳，和王子们一起读书。
-brother|Will I have a key to my room?|那房间的钥匙归我保管吗？
-envoy|I beg your pardon?|你说什么？
-brother|I’d like to know which side of the door the lock is on.|我想知道，锁装在门的哪一边。
+envoy ?courtesy|Thank you. As I said, a room is ready for him at court.|多谢。我刚说到，宫里已经给他备好了房间。
+envoy ?refusal|At least let the boy hear what you are turning down.|至少让这孩子听听，你替他拒了什么。
+envoy|He will eat at the Queen's table and train with her sons.|他会在女王桌上吃饭，和王子们一起练剑。
+brother|Will I have a key to my room?|我那间房的钥匙，归我管？
+envoy|I am sorry?|什么？
+brother|Which side of the door is the lock on?|锁装在门的哪一边？
+-|The envoy looks at your father's empty chair, then at you.|使者看了眼父亲的空椅子，又看看你。
 ada|Give me the letter, Veyn.|维恩，把信给我。
--|The Queen asks for “a lasting pledge.” Nowhere on the page does she name Elin.|女王要的是“一份长久的担保”。整页信里，没提过埃林的名字。
-envoy|You have until the third morning. I won’t ride back empty-handed.|我等到第三天早上。总之，我不能空手回去。
+-|She asks for a lasting pledge. She never writes your brother's name.|她要一份长久的担保。可你弟弟的名字，她一个也没写。
+envoy|You have until the third morning. I will not ride back empty-handed.|你等到第三天早上。我不会空手回去。
+envoy|And my lady. Winter is a slow rider, but it does not stop.|还有，小姐。冬天走得慢，可它不会停。
 `);
 
 scene('stores',1,'Twenty Days','granary',`
--|Down in the granary, a woman in a red kerchief is pouring wheat into a boot.|地下粮仓里，一个包着红头巾的女人正往靴子里倒麦子。
-ada|Is that my father’s boot?|那是我父亲的靴子吗？
-mara|Aye. Holds more than his lordship’s idea of a bushel.|对。这靴子都比老爷认定的“一斗”装得多。
--|She knocks the bottom out of the wooden measure. A second bottom stays in place.|她敲掉了木斗的底板。里面居然还有一层底。
-captain|Mara runs the river mill. We counted again with her measure.|玛拉管着河湾的磨坊。我们用她的斗重新量过了。
-captain|Twenty days of bread for the people inside these walls.|这些面包只够城里的人吃二十天。
-brother|And the people outside?|那城外的人呢？
-mara|Twenty-seven of us. My husband’s out there with a baby tucked inside his coat.|我们那边有二十七口人。我丈夫还在外头，外套里裹着个小娃娃。
-captain|My watch changes in ten minutes. What do I tell them?|还有十分钟就换班了。我要怎么吩咐他们？
+-|Down in the granary a woman in a red kerchief is pouring wheat into a boot.|粮仓底下，一个包红头巾的女人正往靴子里倒麦子。
+ada|Is that my father's boot?|那是我父亲的靴子？
+mara|Aye. Holds more than his lordship's bushel.|是。比老爷那"一斗"装得多。
+-|She knocks the false bottom out of the wooden measure.|她敲掉了木斗的假底。
+-|Every measure in the castle has one. Your father's steward was a careful man.|堡里每只斗都有这么一层。父亲的管家是个精细人。
+captain|Mara runs the river mill. We counted again with her measure.|玛拉管着河湾磨坊。我们用她的斗重新数过。
+captain|Twenty days of bread for the people inside these walls.|墙里的人，面包只够二十天。
+brother|And the ones outside?|墙外的人呢？
+mara|Twenty-seven of us. My husband is out there with a baby inside his coat.|我们二十七口。我男人在外头，怀里揣着个吃奶的。
+captain|My watch changes in ten minutes. What do I tell them?|再过十分钟换岗。我该怎么跟他们说？
 `);
 
 scene('seed',1,'The Blue Thread','granary',`
--|Mara catches your sleeve before you leave. She points to six sacks tied with blue thread.|临走时，玛拉拉住你的袖口，指着六袋系蓝线的麦子。
-mara|Put your hand in this one.|伸手进去摸摸。
-ada|It’s dry. Better than the rest.|很干，比别的麦子好。
-mara|I picked it ear by ear. That’s next spring in there.|我一穗一穗挑出来的。明年春天就装在这几只袋子里。
-ada|How many loaves would it make?|要是做成面包，够做多少条？
-mara|Enough to get you through a week. Then what do you plan to plant?|够你们多撑一周。到时候，你们打算往地里种什么？
+-|Mara catches your sleeve before you go. Six sacks are tied with blue thread.|你走之前，玛拉拉住了你的袖子。六只袋子缠着蓝线。
+mara|Put your hand in this one.|手伸进这只。
+ada|It is dry. Drier than the rest.|干。比别的都干。
+mara|I picked it ear by ear. That is next spring in there.|我一穗一穗挑的。明年春天就在里头。
+ada|How many loaves?|能烤多少条面包？
+mara|A week. Then what will you plant?|够一星期。之后你拿什么下种？
 `);
 
 scene('gate',2,'Ten Wagons','gate',`
--|At first light, ten wagons appear on the pass. Eighty riders follow under your father’s banner.|天刚亮，十辆车出现在山口。八十名骑兵跟在后面，打着父亲的旗号。
-uncle|Ada! I’ve brought enough grain to see you through the winter.|艾妲！我带来的粮食够你们吃一冬。
-ada|And eighty men to help us eat it, Uncle?|还带了八十个人帮我们吃，叔父？
-uncle|You used to run down that bridge to meet me.|你从前总是跑下桥来接我的。
-ada|You used to bring pears.|你从前带的是梨。
-captain|He has twice our number. Once they’re inside, he decides when they leave.|他的人是我们的两倍。进来以后，什么时候走就由他说了算。
-uncle|Well, niece? My feet are getting cold.|怎么样，侄女？我的脚都冻僵了。
+-|At dawn ten wagons come up the pass. Eighty riders follow under your father's banner.|天刚亮，十辆大车爬上山口。八十名骑兵打着父亲的旗子跟在后面。
+uncle|Ada! I brought enough grain to see you through the winter.|艾妲！我带的粮够你们过冬。
+ada|And eighty men to help us eat it, Uncle?|还带了八十个人来帮着吃，叔父？
+uncle|You used to run down this bridge to meet me.|从前你总跑下这座桥来接我。
+ada|You used to bring pears.|从前你总带梨来。
+captain|His men are already at the gate. Bread and salt, my lady.|他的人已经到门口了。面包和盐，领主。
+captain|Once they are inside, he will call it guest right.|他们一进门，他就会拿宾客的权利说事。
+uncle|Well, niece? My feet are cold.|怎么样，侄女？我的脚都冻僵了。
 `);
 
 scene('uncle',2,'Three Years','chapel',`
-- ?outside|Once the first wagon is empty, you walk your uncle to the family chapel.|第一辆车卸空后，你领着叔父去了家族礼拜堂。
-- !outside|In the chapel, your uncle lays a winter pear on the stone beside your father’s name.|礼拜堂里，叔父把一只冬梨放在刻着父亲名字的石板上。
-uncle ?outside|Here. A pear. I kept one in my pocket for you.|给，梨。我口袋里一直给你留着一个。
+-|Once the first wagon is empty, you walk your uncle up to the sept.|第一辆车卸空后，你陪叔父走进礼拜堂。
+-|The sept is bare. Your father kept the old gods. The stone has his name and nothing else.|礼拜堂空荡荡的。父亲信旧神。石板上只有他的名字，别的什么都没有。
+- !outside|He lays a winter pear on the stone beside your father's name.|他在父亲名字旁的石板上放下一个冬梨。
+uncle ?outside|Here. A pear. I kept one in my pocket for you.|拿着。一个梨。我在口袋里给你留的。
 uncle|Your father asked me to look after you both.|你父亲托我照顾你们姐弟。
-ada|He asked half the valley to look after us.|这山谷里有一半的人，他都这么托付过。
-uncle|And how many of them can feed you? Give me three years as regent.|那里面有几个人能让你们吃饱？让我摄政三年。
-uncle|I’ll deal with the Crown. You can learn what it costs to keep a place like this.|我去应付王室。你也好学学，养活这么一座城堡要花多少钱。
-brother|And when the three years are up?|三年到期以后呢？
-uncle|By then you’ll be begging me to stay.|到时候，你们会求我留下的。
+ada|He asked half the valley to look after us.|他托了半个山谷的人照顾我们。
+uncle|And which of them can feed you? Give me three years as regent.|他们哪个能给你粮食？让我做三年摄政。
+brother|And when the three years are up?|三年满了呢？
+uncle|By then you will be begging me to stay.|到那时候，你们会求我留下。
+-|His riders are in your yard, eating your bread. Under this roof he is a guest, and he knows it.|他的骑兵就在你院子里吃你的面包。在这屋顶下他是客人，他自己清楚。
 `);
 
 scene('archive',2,'A Slip of Paper','study',`
--|Oren has been keeping your father’s books since before you were born. Today he brings two sets.|你出生前，奥伦就替父亲管账了。今天他带来了两套账本。
-oren|One for the Crown. One for the day somebody asked.|一套给王室看。另一套留到有人追问的那天。
-ada|I’m asking.|今天我问了。
-oren|Three winters ago, your uncle took the Queen’s grain to feed his riders.|三年前的冬天，你叔父挪了女王的粮食去养骑兵。
--|A receipt slips out. Below Lodren’s name is the familiar crooked print of a raven.|一张收据滑落下来。洛铎的名字下，印着你熟悉的那枚歪歪斜斜的寒鸦印。
-brother|Father’s seal. He knew.|父亲的印。他知道这件事。
-oren|He held the candle while I wrote it.|我写收据时，就是他替我举着蜡烛。
-ada|If Veyn sees this, the Crown could take everything.|要是维恩看见，王室可以把我们的一切都收走。
+-|Oren has kept your father's books since before you were born. Today he brings two sets.|你还没出生，奥伦就替父亲记账。今天他带来两套。
+oren|One for the Crown. One for the day somebody asked.|一套给王室。一套留着，等有人问起。
+ada|I am asking.|我在问。
+oren|Three winters ago your uncle took the Queen's grain to feed his riders.|三年前的冬天，叔父把女王的粮拿去养他的骑兵。
+brother|Father's seal. He knew.|父亲的印章。他知道。
+oren|He held the candle while I wrote it.|我写那张收据的时候，是他替我举着蜡烛。
+ada|If Veyn sees this, the Crown can take everything.|维恩要是看见，王室能把什么都收走。
+oren|Then do not let him see it yet.|那就先别让他看见。
 `);
 
 scene('roll',2,'Names in the Margin','study',`
-oren|There’s another page I’d like you to see.|还有一页，我想请你看看。
--|Each spring, the same families lent seed to the castle. Beside each name is a tiny ink cross.|年年开春，都是这几户人家把种粮借给城堡。每个名字旁都有一个小小的墨十字。
-ada|Paid in full?|这是说还清了？
-oren|Dead. I’ve run out of room for their children’s names.|是说人死了。旁边已经没地方写他们孩子的名字了。
-oren|Have me read the debts aloud at council. Let their children collect.|让我当着议会把欠账念出来，让他们的孩子来领。
-ada|The minute you read that list, we owe them grain we haven’t got.|名单一念出来，我们就得还粮。我们可拿不出那么多。
-oren|We owe it to them already.|这笔粮，我们本来就欠着。
+oren|There is another page I would like you to see.|还有一页，我想让你看看。
+-|Every spring the same families lent seed to the castle. Each name has a small ink cross beside it.|年年开春，都是那几户人家借种粮给城堡。每个名字旁边都有个小小的墨十字。
+ada|Paid in full?|还清了？
+oren|Dead. I have run out of room for their children.|是死了。他们孩子的名字，我已经没地方写。
+oren|Read the debts aloud at council. Let their children come and collect.|在议事时把欠账念出来，让他们的孩子来领。
+ada|The moment you read that list, we owe grain we do not have.|名单一念，我们就得还粮。可我们没有。
+oren|We owe it already.|这笔粮，我们本来就欠着。
 `);
 
 scene('brother',2,'The Bell Rope','tower',`
--|At sunset you find Elin in the west tower, winding the bell rope around his wrist.|日落时，你在西塔找到了埃林。他正把钟绳一圈圈绕在手腕上。
-brother|I’ve been thinking about that horse.|我一直在想那匹马。
-ada|The envoy’s spare?|使者多带来的那匹？
-brother|I know how to ride, Ada. I could even learn to like the capital.|我会骑马，艾妲。我说不定还能喜欢上王都。
-brother|I just want to know if you’d send me because you trust me, or because it’s easy.|我只想知道，你送我走，是因为信任我，还是因为这样最省事？
-ada|When Father died, I sat on his bed and tried to remember who else knew me as a child.|父亲去世时，我坐在他床边，想这世上还有谁记得我小时候的样子。
+-|At sunset you find Elin in the west tower, the bell rope wound around his wrist.|日落时，你在西塔找到埃林。钟绳一圈圈缠在他手腕上。
+brother|I have been thinking about that horse.|我一直在想那匹马。
+ada|The envoy's spare?|使者多带的那匹？
+brother|I can ride. I might even like the capital.|我会骑马。说不定还能喜欢上王都。
+brother|I only want to know why you would send me. Because you trust me, or because it is easy?|我只想知道你为什么送我走。是信我，还是省事？
+ada|When Father died I sat on his bed and tried to think who else knew me as a child.|父亲走的时候，我坐在他床边，想还有谁记得我小时候的样子。
 ada|I got as far as you.|我只想到了你。
-brother|Then let’s decide this together.|那我们就一起做决定吧。
+brother|Then let us decide this together.|那我们一起决定。
 `);
 
 scene('tovan',2,'A Place at the Table','kitchen',`
--|Near midnight, a young man turns up in the kitchens with flour in his hair and a letter in his boot.|将近午夜，一个头发上沾着面粉的年轻人来到厨房，靴子里藏着一封信。
-captain|This is Tovan. He carried messages for your uncle all winter.|这是托文。整个冬天，他都在替你叔父送信。
-tovan|He wanted this one delivered to the man who keeps your gate.|他要我把这封信交给守门人。
-ada|“A year’s pay to the man who turns the key at dawn.” Did anyone else see this?|“天亮时转动钥匙的人，可得一年的饷钱。”还有谁看过这封信？
-tovan|My sister read it to me. She rents a field from Lord Lodren.|我妹妹念给我听的。她租着洛铎大人的一块地。
-tovan|If I speak tomorrow, she’ll have nowhere to go.|要是我明天出面作证，她就没地方去了。
-mara ?seed|There’s a cottage at the mill. Give her the lease in your own name.|磨坊旁有间小屋。你亲自签张租契，把房子租给她吧。
-mara !seed|The miller’s cottage is empty. So is my seed bin. What’s your word worth this time?|磨坊的小屋空着。我的种粮箱也空了。这回你的话能算数吗？
-tovan|I want her name on that lease before you put mine on anything.|在你们把我的名字写到任何东西上之前，我要先看见她的名字落在租契上。
+-|Near midnight a young man turns up in the kitchens, flour in his hair and a letter in his boot.|快半夜，一个头发上沾着面的年轻人进了厨房，靴子里塞着一封信。
+captain|This is Tovan. He carried messages for your uncle all winter.|这是托文。整个冬天他替叔父送信。
+tovan|He wanted this one given to the man who keeps your gate.|这封信，他要我交给守门的人。
+ada|A year's pay to the man who turns the key at dawn. Who else has seen it?|天亮时转钥匙的人，可得一年饷钱。还有谁看过？
+tovan|My sister read it to me. She rents a field from Lord Lodren.|我妹妹念给我听的。她租着洛铎大人的地。
+tovan|If I speak tomorrow, she has nowhere to go.|我明天要是开口，她就没地方去了。
+mara ?seed|There is a cottage by the mill. Put the lease in your own name.|磨坊边上有间小屋。租契用你自己的名字签。
+mara !seed|The miller's cottage stands empty. So does my seed bin. Which promise do I trust?|磨坊的小屋空着。我的种粮箱也空着。我该信你哪句话？
+tovan|Her name on that lease before mine goes on anything.|先把她的名字写上去，再说我的。
 `);
 
 scene('night',2,'Before Dawn','kitchen',`
-captain|I found one of Lodren’s riders here an hour ago. He kept asking when the watch changed.|一小时前，我在这里撞见叔父的一名骑兵。他一个劲地问什么时候换岗。
-ada|What did you tell him?|你怎么说？
+captain|One of Lodren's riders was here an hour ago. He kept asking when the watch changes.|一个钟头前，洛铎的骑兵来过。他一直问什么时候换岗。
+ada|What did you tell him?|你怎么答的？
 captain|That the soup was getting cold.|我说汤要凉了。
-captain ?armyInside|His friends are already in the east tower. I can hear them singing.|他的同伴已经进了东塔。我都能听见他们唱歌。
-captain !armyInside|The rest of them are camped across the bridge. They haven’t been paid in months.|其他人扎营在桥对面，已经好几个月没领到饷钱了。
-ada|If I wake the envoy, the Queen will know every detail by spring.|要是现在把使者叫醒，开春前女王就会知道这里的每一桩事。
-captain|Well, my lady? We’ve got an hour before the bread comes out.|领主，拿主意吧。离面包出炉还有一个钟头。
+captain ?armyInside|His friends are already in the east tower. I can hear them singing.|他的同伙已经进了东塔。我听见他们在唱。
+captain !armyInside|The rest are camped across the bridge. They have not been paid in months.|其余的人扎在桥那头。好几个月没领过饷。
+-|Somewhere below, a door opens and closes. Nobody should be walking in the cellars tonight.|楼下有扇门开了又关上。今晚不该有人在地窖里走动。
+ada|If I wake the envoy, the Queen will know everything by spring.|我要是叫醒使者，开春前女王就什么都知道。
+captain|Well, my lady? We have an hour before the bread comes out.|领主，拿个主意吧。离面包出炉还有一个钟头。
 `);
 
 scene('council',3,'The Long Table','council',`
--|Dawn finds Veyn at one end of the table and Lodren at the other. You take your father’s seat.|天亮了，维恩和洛铎各占长桌一端。你坐上了父亲的椅子。
-envoy ?tax|I have your offer of winter grain. Her Majesty still needs a lasting pledge.|我收到了你用冬粮作抵的提议。陛下仍要一份长久的担保。
-envoy !tax|I have a horse saddled in the yard, Lady Ada.|艾妲小姐，院里那匹马已经备好鞍了。
-uncle ?bargain|You took my grain. We’ve only the length of my regency to settle.|你收了我的粮。现在只剩摄政任期要谈了。
-uncle !bargain|My men and my wagons are at your disposal. All I need is your seal.|我的人和粮车都听候差遣。我只需要你盖个章。
-oren ?roll|Before we begin, I’m required to read out the names of those to whom this house owes grain.|在议事之前，我奉命宣读本家尚欠粮食的债主姓名。
-- ?roll|The reading takes half an hour. Twice, someone at the door corrects a name.|这一念就是半个小时。其间有两次，门口有人出声，纠正了念错的名字。
-tovan ?witness|Lord Lodren gave me this letter. He offered a year’s wages for the gate.|这封信是洛铎大人亲手交给我的。他愿意拿一年的饷钱买通守门人。
-uncle ?witness|You’ll take a stable boy’s word over mine?|你宁愿信一个马夫，也不信我？
-ada ?witness|I recognize your handwriting, Uncle.|叔父，我认得你的笔迹。
-brother !escape|Whatever you decide, I’ll be here to sign beside you.|无论你怎么决定，我都会陪你一起签字。
-- ?escape|A single black feather marks the place where Elin would have sat.|本该属于埃林的座位前，只放着一根黑色羽毛。
-ada|For two days I’ve listened to your terms. Here are mine.|整整两天，我听的都是你们的条件。现在听听我的。
+-|Dawn. Veyn sits at one end of the table, Lodren at the other. You take your father's chair.|天亮了。维恩坐长桌一头，洛铎坐另一头。你坐上父亲的椅子。
+envoy ?tax|I have your pledge of winter grain. Her Majesty still wants something lasting.|你的冬粮抵押我收下了。陛下还要点更长久的。
+envoy !tax|I have a horse saddled in the yard, Lady Ada.|院里的马已经备好鞍，艾妲小姐。
+uncle ?bargain|You took my grain. Now there is only the length of my regency left to settle.|你收了我的粮。如今只剩我这摄政做多久。
+uncle !bargain|My men and my wagons are yours. All I need is your seal.|我的人、我的车都归你用。我只要你盖个章。
+oren ?roll|Before we begin, I must read the names of the families this house owes grain.|议事之前，我得念一遍本家欠粮的人家。
+- ?roll|The reading takes half an hour. Twice, someone at the door corrects a name.|这一念就是半个钟头。门口有人两次纠正念错的名字。
+tovan ?witness|Lord Lodren gave me this letter. He offered a year's wages for the gate.|这封信是洛铎大人给我的。他出一年的饷钱买那道门。
+uncle ?witness|You would take a stable boy's word over mine?|你宁可信一个马夫，也不信我？
+ada ?witness|I know your hand, Uncle.|叔父，你的字我认得。
+brother !escape|Whatever you decide, I will be here to sign beside you.|你怎么定，我都在这里陪你签。
+- ?escape|A single black feather lies where Elin would have sat.|埃林本该坐的位置上，放着一根黑羽毛。
+ada|Two days I have listened to your terms. Now hear mine.|这两天我听的都是你们的条件。现在听我的。
 `);
 
 scene('pact',3,'A Winter Council','council',`
-ada|I hold the seal. Elin will oversee the stores. Captain Saef will answer to us both.|我掌印。埃林掌管粮仓。赛芙队长向我们两人负责。
-uncle ?forced|Are you threatening to show that receipt to the Queen?|你拿那张收据要挟我？想交给女王？
-ada ?forced|Give up your command, and the receipt stays in this room.|交出指挥权，这张收据就不会走出这间屋子。
-uncle !forced|And what do my riders get for obeying a committee?|我的骑兵凭什么听一个议会的？
-brother !forced|A hot meal every day and a vote on their captain.|每天一顿热饭，还有推选队长的一票。
-uncle|Pass me the pen.|拿笔来。
-envoy|Her Majesty will expect you in person in the spring.|开春后，陛下要你亲自觐见。
-ada|Write that down too. Leave room for your own name.|这条也写上。记得给自己的签名留个地方。
+ada|I hold the seal. Elin keeps the stores. Captain Saef answers to us both.|我掌印。埃林管粮。赛芙队长向我们两个人负责。
+uncle ?forced|You would show that receipt to the Queen?|你要把那张收据交给女王？
+ada ?forced|Give up your command, and the receipt stays in this room.|交出指挥权，这收据就留在这间屋里。
+uncle !forced|And what do my riders get for obeying a committee?|我的骑兵听一个议会的话，能得着什么？
+brother !forced|A hot meal every day. And a vote for their captain.|每天一顿热饭。还有选队长的一票。
+uncle|Pass me the pen.|把笔给我。
+envoy|Her Majesty will expect you in person in the spring.|开春之后，陛下要你亲自去一趟。
+ada|Write that down too. Leave room for your own name.|这条也写上。给你自己的名字留个位置。
+-|Three seals on the first ration order. Your father's chair has company now.|第一道配给令盖了三枚印章。父亲的椅子旁边，多了一把。
 `);
 
 scene('crown',3,'A Date in Ink','council',`
-ada|My brother will go to court as our ambassador. In three months he may come home.|我弟弟会以家族使节的身份前往王都。三个月后，他有权回家。
-envoy|And the Crown may inspect the grain road each winter?|王室每年冬天都可以巡查粮道？
-ada|At its own expense.|费用自理。
-uncle|You’re giving the North away!|你把北境拱手让人了！
-envoy|Lady Ada speaks for the North. Do you dispute Her Majesty’s appointment?|艾妲领主有权代表北境。你对陛下的任命有异议吗？
-brother|One more thing. I’d like the key to my room.|还有件事。我要那间房的钥匙。
-envoy|I’ll have a second one cut.|我会让人再配一把。
+ada|My brother goes to court as our voice. In three months he comes home.|弟弟以家族使者的身份去王都。三个月后，他回家。
+envoy|And the Crown may inspect the grain road each winter?|王室每年冬天都可以查粮道？
+ada|At its own cost.|费用自理。
+uncle|You are giving the North away.|你把北境送人了。
+envoy|Lady Ada speaks for the North. Do you dispute the Queen's choice?|北境由艾妲领主说话。你对陛下的人选有异议？
+brother|One more thing. I want the key to my room.|还有一件。我那间房的钥匙。
+envoy|I will have a second one cut.|我让人再配一把。
+-|You read the clause twice. The ink is still wet when you press the seal.|那一条你读了两遍。按下印章时，墨还没干。
 `);
 
 scene('regent',3,'Borrowed Authority','council',`
-ada|You may govern for three years. In return, you’ll feed every household in the valley.|你可以摄政三年。作为交换，你要让谷里每家每户都吃得饱。
-uncle|Until you’re ready. That’s what your father would have wanted.|直到你能独当一面为止。这才是你父亲的心愿。
-ada|Three years. Oren, give him the date.|就三年。奥伦，把到期的日子念给他听。
-oren|I’ve written it out in full. Figures are so easy to change.|已经用文字写全了。数字太容易改。
-ada ?escape|And my brother is free to stay in the west.|还有，我弟弟有权留在西边。
-ada !escape|And my brother stays here, under my protection.|还有，我弟弟留在这里，由我保护。
-envoy|The Queen will accept a levy on your uncle’s estates as surety.|女王可以接受以你叔父领地上的赋税作保。
-uncle|That wasn’t in the draft.|草稿里可没有这条。
+ada|Three years. And every household in the valley eats.|三年。还有，谷里每家都得吃上饭。
+uncle|Until you are ready. Your father would have wanted that.|直到你能独当一面。你父亲也会这么想。
+ada|Three years. Oren, read him the date.|就三年。奥伦，把日子念给他听。
+oren|Written out in full. Figures are too easy to change.|全用字写出来。数字太容易改。
+ada ?escape|And my brother stays in the west, free to come and go.|还有，我弟弟留在西边，来去自由。
+ada !escape|And my brother stays here, under my roof.|还有，弟弟留在这里，在我的屋檐下。
+envoy|The Queen will take a levy on your uncle's lands as surety.|女王可以拿你叔父领地的赋税作保。
+uncle|That was not in the draft.|草稿里没有这一条。
 ada|It is now.|现在有了。
 `);
 
 scene('charter',3,'The Mill Charter','council',`
-ada|Mara, how many mills are there on the river?|玛拉，河上有几座磨坊？
-mara|Seven. If you count the little one that only turns in flood season.|七座。算上那座只有汛期才转的小磨坊的话。
-ada|What if the families on Oren’s list owned those mills until we paid our debt?|在我们还清债务之前，把磨坊交给奥伦名单上的人家，怎么样？
-mara|Give us seed and the right to set our own toll. You’ll have flour all winter.|给我们种粮，让我们自己定磨面费。整个冬天，面粉我们包了。
-envoy|The Queen could take her share at the mills. Every year.|女王可以直接从磨坊收取她的份额。年年都收。
-uncle|And if I take my wagons home?|要是我把粮车都拉回去呢？
-tovan|Then I’ll take your letter south, my lord. I know the road.|那我就带着您的信去王都，大人。路我认得。
--|Lodren looks at the courier for the first time.|洛铎这才头一回正眼打量这个信使。
-uncle|How much do you charge to grind a wagonload?|磨一车麦子，你们收多少钱？
-mara|For you? The full rate.|您？照原价收。
+ada|Mara. How many mills on the river?|玛拉，河上有几座磨坊？
+mara|Seven. Eight if you count the little one that only turns in flood.|七座。算上那座只在汛期转的小磨坊，八座。
+ada|What if the families on Oren's list held the mills until we paid our debt?|把磨坊交给奥伦名单上的人家，直到我们还清债，怎么样？
+mara|Give us seed and the right to set our own toll. You will have flour all winter.|给我们种粮，让我们自己定磨费。整个冬天，面粉管够。
+envoy|The Queen could take her share at the mills. Every year.|女王可以从磨坊抽她那一份。年年都抽。
+uncle|And if I take my wagons home?|我要是把粮车都拉回去呢？
+tovan|Then I take your letter south, my lord. I know the road.|那我就带着大人的信去王都。路我认得。
+-|Lodren looks at the courier for the first time.|洛铎头一回正眼看了这个信使。
+uncle|What do you charge to grind a wagonload?|磨一车麦子，你们收多少？
+mara|From you? Full rate.|您？照全价。
 `);
 
 scene('endPact',4,'A Winter Pact','hall',`
--|The first ration order bears three seals. A second chair stands beside your father’s.|第一道配给令盖着三枚印章。父亲的座椅旁，多出了一把椅子。
+-|The first ration order carries three seals. A second chair stands by your father's.|第一道配给令盖着三枚印章。父亲椅子旁边多了一把。
 brother|I brought my own. I got tired of standing.|我自己搬来的。站累了。
-ada|You know what comes next?|知道接下来该做什么吗？
-brother|I owe a man the rest of his money.|我还欠一个人半份工钱。
+ada|You know what comes next?|知道下一步是什么吗？
+brother|I owe a man the rest of his wages.|我还欠一个人半份工钱。
 @tower
--|You each take a turn of the rope. The seventh stroke rolls down the valley.|你们一人握住一截钟绳。第七声钟响，传遍山谷。
+-|You each take a turn at the rope. At the seventh stroke the whole valley hears it.|你们一人拉一段钟绳。第七声响起，整个山谷都听见了。
 `);
+
 scene('endCrown',4,'An Echo of the Crown','bridge',`
--|The gates are turning gold when Elin leads his horse onto the bridge.|埃林牵着马走上石桥时，城门正被夕阳染成金色。
-brother|Do try to miss me a little.|多少也得想我一下吧。
-ada|Three months. I’ve marked the day.|三个月。日子我已经圈好了。
-brother|You’d better get that bell fixed by then.|到时候，你可得把钟修好。
--|You nod to the keeper. At the seventh stroke, your brother lifts a hand without looking back.|你向敲钟人点点头。第七声响起时，弟弟抬手挥了挥，没回头。
--|On your copy of the treaty, beside the date, is a tiny drawing of a key.|你那份条约的日期旁边，画着一把小小的钥匙。
+-|The gates turn gold as Elin leads his horse onto the bridge.|埃林牵马走上石桥时，城门正被夕阳照成金色。
+brother|Try to miss me a little.|多少想我一下。
+ada|Three months. I have marked the day.|三个月。日子我圈好了。
+brother|Then get that bell fixed before I am back.|那在我回来之前，把钟修好。
+-|You nod to the keeper. At the seventh stroke Elin lifts a hand and does not look back.|你朝敲钟人点头。第七声响起，埃林抬了抬手，没回头。
+-|On your copy of the treaty, a small key is drawn beside the date.|你那份条约的日期旁边，画着一把小钥匙。
 `);
+
 scene('endRegent',4,'Heir to the Ashes','kitchen',`
--|Your uncle sits in your father’s chair. You eat your first full meal in three days, standing up.|叔父坐上了父亲的椅子。你站着吃完了三天来的第一顿饱饭。
-captain|I locked your copy in the desk. Keep this key.|我把你的那份文书锁进书桌了。收好钥匙。
-ada|You’re staying?|你愿意留下？
-captain|I swore my oath to Ravenhold. Chairs come and go.|我宣誓效忠的是寒鸦堡。椅子总要换人坐的。
+-|Your uncle sits in your father's chair. You eat your first full meal in three days, standing up.|叔父坐上父亲的椅子。你站着吃完三天来第一顿饱饭。
+captain|Your copy is locked in the desk. Keep this key.|你那份锁在书桌里了。钥匙收好。
+ada|You are staying?|你留下？
+captain|I swore to Ravenhold, not to a chair. Chairs change hands.|我宣誓效忠的是寒鸦堡，不是椅子。椅子总要换人坐。
 @study
-- ?escape|A week later, a letter comes from the west. “I’m safe. Say when.”|一周后，西边来了封信。上面写着：“我平安。等你一句话。”
-- !escape|Every evening Elin crosses another day off the calendar in your father’s study.|每天傍晚，埃林都会去父亲的书房，在日历上又划掉一天。
--|You write to the bell keeper. On the day the regency ends, he is to ring seven times.|你给敲钟人写了封信。摄政期满那天，请他把钟敲足七下。
+- ?escape|A week later a letter comes from the west. I am safe. Say when.|一周后西边来了封信。我平安。等你一句话。
+- !escape|Every evening Elin crosses another day off the calendar in your father's study.|每天傍晚，埃林在父亲的日历上划掉一天。
+-|You write to the bell keeper. On the day the regency ends, he is to ring seven times.|你写信给敲钟人。摄政期满那天，敲七下。
 `);
+
 scene('endCharter',4,'Seven Mills','tower',`
--|In spring, a sound you’ve never heard before wakes you. All seven wheels are turning at once.|开春后，一阵从未听过的声响把你唤醒。七架水轮头一回同时转了起来。
-mara|Here. The first loaf from our mills.|给你。我们磨坊烤出来的第一条面包。
-ada|You’ve cut the heel off.|你把面包头切走了。
-mara|My fee. You signed for it.|磨面费。你自己签的字。
-tovan|My sister wants to know if you’d like a hand with the bell.|我妹妹想问，敲钟要人帮忙吗？
-brother !escape|Make room. There’s plenty of rope.|挪一挪。绳子长着呢。
-- ?escape|Elin’s letter lies open on the sill. He’ll be home in time for the harvest.|窗台上摊着埃林的信。他会赶在收割前回家。
--|On the seventh stroke, the millers lift their flour-white hands in answer.|第七声钟响时，磨坊的人纷纷举起沾满白面的手，朝你们挥舞。
+-|In spring a sound you have never heard wakes you. Seven wheels turning at once.|开春，一阵从没听过的声音把你吵醒。七架水轮同时在转。
+mara|The first loaf from our mills.|我们磨坊烤出来的头一条面包。
+ada|You cut the heel off.|面包头你切了。
+mara|My fee. You signed for it.|磨费。你自己签的字。
+tovan|My sister wants to know if you need a hand with the bell.|我妹妹问，敲钟要不要人帮忙。
+brother !escape|Make room. There is plenty of rope.|挪挪。绳子长着呢。
+- ?escape|Elin's letter lies open on the sill. He will be home before the harvest.|窗台上摊着埃林的信。收割前他就回来。
+-|At the seventh stroke the millers raise their flour-white hands.|第七声响，磨坊的人举起沾满白面的手。
 `);
+
 const ravenEndings = {
  endPact:['盟约之冬','You share the rule of Ravenhold with your brother.','你与弟弟共同执掌寒鸦堡。'],
  endCrown:['王冠的回声','The Queen grants you the seat. Elin has a date to come home.','女王承认了你的领主之位，埃林有了明确的归期。'],
@@ -655,56 +681,64 @@ const ravenStats={
 };
 const ravenChoices={
  mourning:[
- C('envoy','courtesy','insight','Offer Veyn a seat and hear him out.','请维恩入座，先听他说完。',null,'Veyn pulls out a chair. Elin lets go of your sleeve.','维恩拉开了椅子。埃林松开了你的袖子。'),
- C('envoy','refusal','kin','“My family is staying here.”','“我的家人会留在这里。”','brother','I can stand beside you, Ada. You don’t have to stand in front of me.','我可以和你并肩站着，艾妲。你不用挡在我前面。'),
- C('stores','inventory','guard','Have Saef count the grain before you answer.','先让赛芙清点存粮，再作答复。','envoy','Count every grain if you wish. On the third morning I leave.','你想一粒一粒数也行。第三天一早我就动身。')],
+ C('envoy','courtesy','insight','Offer Veyn a seat and hear him out.','请维恩坐下，听他把话说完。',null,'Veyn pulls out a chair. Elin lets go of your sleeve.','维恩拉开椅子。埃林松开了你的袖子。'),
+ C('envoy','refusal','kin','“My family stays here.”','“我的家人留在这里。”','brother','I can stand beside you, Ada. You do not have to stand in front of me.','我可以和你并肩站着，艾妲。你不用挡在我前面。'),
+ C('stores','inventory','guard','Count the grain before you answer him.','先清点粮食，再答复他。','envoy','Count every grain if you like. On the third morning I leave.','想一粒一粒数也行。第三天一早我就动身。')],
  envoy:[
- C('stores','tax','crown','Pledge ten measures of grain to buy time.','拿十斗冬税粮作抵，换取时间。','envoy','I’ll take your pledge. We can settle the rest at council.','这份抵押我收下。余下的，议会上再谈。'),
- C('stores','letter','resolve','“Show me where she asks for my brother.”','“指给我看，她在哪一句点名要我弟弟？”',null,'Veyn reads the page again. For once, he has nothing to say.','维恩又读了一遍。这一回，他无话可说。',{insight:1}),
- C('stores','funeral','empathy','Invite him to keep vigil for your father.','请他今晚一同为父亲守灵。','envoy','Of course. Your father once sat up all night with mine.','当然。你父亲当年也为我的父亲守过一夜。')],
+ C('stores','tax','crown','Pledge ten measures of winter grain to buy time.','拿十斗冬粮作抵，换取时间。','envoy','I will take the pledge. We settle the rest at council.','这份抵押我收下。余下的议会上再谈。'),
+ C('stores','letter','resolve','“Show me where she asks for my brother.”','“指给我看，她哪一句要我弟弟。”',null,'Veyn reads the page again. For once he has nothing to say.','维恩又读了一遍。这一回他无话可说。',{insight:1}),
+ C('stores','funeral','empathy','Ask him to keep vigil for your father tonight.','请他今晚陪父亲守灵。','envoy','Gladly. Your father once sat up all night with mine.','乐意。你父亲当年陪我父亲坐了一整夜。')],
  stores:[
- C('seed','refugees','empathy','Let all twenty-seven in and feed them.','让二十七个人都进来，给他们发口粮。','mara','I’ll put the kettle on. That baby has a fine pair of lungs.','我去烧水。那孩子哭起来，嗓门可真不小。'),
- C('seed','ration','guard','Give everyone the same small ration, yourself included.','人人领同样的小份口粮，你也一样。','captain','Bring two bowls, then. I’ll eat with you.','那就拿两只碗来。我陪你吃。'),
- C('seed','closed','resolve','Admit only the children and the injured.','只让孩子和伤者进堡。','brother','I’ll take my blanket outside. Someone can use it.','我把毯子拿到外面去。总有人用得上。')],
+ C('seed','refugees','empathy','Let all twenty-seven in and feed them.','让二十七个人都进来，给他们饭吃。','mara','I will put the kettle on. That baby has strong lungs.','我去烧水。那孩子的嗓门真亮。'),
+ C('seed','ration','guard','Same small ration for everyone, yourself included.','人人一份小口粮，你也不例外。','captain','Bring two bowls. I will eat with you.','拿两只碗来。我陪你吃。'),
+ C('seed','closed','resolve','Only the children and the hurt come in.','只让孩子和伤者进来。','brother','I will take my blanket outside. Someone can use it.','我把毯子拿到外面去。总有人用得上。')],
  seed:[
- C('gate','seed','insight','Set the six sacks aside for spring.','把六袋种粮留到开春。','mara','Tie the last knot yourself. You’ll know if someone’s been at it.','最后一个结你来打。谁动过，你一眼就能看出来。'),
- C('gate','grind','food','Grind the seed and bake bread tonight.','把种粮磨成粉，今晚就烤面包。','mara','I’ll do it. You can be the one to tell them in April.','我照办。到了四月，你自己去跟他们说。')],
+ C('gate','seed','insight','Keep the six sacks for spring.','六袋种粮留给开春。','mara','Tie the last knot yourself. You will see if anyone touches it.','最后一个结你自己打。谁动过，你一眼就看得出来。'),
+ C('gate','grind','food','Grind the seed and bake bread tonight.','把种粮磨了，今晚烤面包。','mara','I will do it. In April you can tell them yourself.','我照办。到了四月，你自己去跟他们说。')],
  gate:[
- C('uncle','limited','guard','Admit Lodren and ten escorts. Keep the rest outside.','让叔父带十名亲卫进堡，其余人留在城外。','uncle','Ten it is. You count just like your mother.','十个就十个。你算起数来真像你母亲。'),
- C('uncle','armyInside','food','Open the gates to the wagons and riders.','打开城门，放粮车和骑兵进来。',null,'The wagons turn toward the stores. The riders head for the east tower.','粮车驶向粮仓，骑兵却径直奔向东塔。'),
- C('uncle','outside','resolve','Insist he unload a wagon before he crosses.','坚持让他先卸一车粮，再过桥。','uncle','Very well. At this rate we’ll still be here for supper.','好吧。照这个速度，晚饭都得在这儿吃。',{resolve:1})],
+ C('uncle','limited','guard','Let Lodren in with ten riders. The rest wait outside.','让叔父带十名骑兵进来，其余留在外面。','uncle','Ten, then. You count just like your mother.','十个就十个。你算起数来真像你母亲。'),
+ C('uncle','armyInside','food','Open the gates to the wagons and the riders.','城门大开，粮车和骑兵都放进来。',null,'The wagons roll to the stores. The riders ride straight for the east tower.','粮车驶向粮仓。骑兵却直奔东塔。'),
+ C('uncle','outside','resolve','Make him unload one wagon before he crosses.','让他先卸一车粮，再过桥。','uncle','Fine. At this rate we will eat supper here.','行。照这速度，晚饭都得在这儿吃。',{resolve:1})],
  uncle:[
- C('archive','challenge','insight','Ask for Father’s written orders.','请他拿出父亲的亲笔委任书。','uncle','Your father was dying, Ada. I didn’t ask him for a signature.','你父亲当时就快死了，艾妲。我没找他要签名。'),
- C('archive','bargain','food','Agree to talks if he releases the grain now.','只要他现在交粮，就同意谈摄政。','uncle','I’ll tell the men to start unloading. I knew we’d understand each other.','我这就叫他们卸粮。我就知道咱们能谈得拢。'),
- C('archive','oath','guard','Have the guard swear allegiance to you today.','要守军今天就向你宣誓效忠。',null,'The voices in the courtyard shake the candles in their sconces.','庭院里的宣誓声震得烛台上的火苗直颤。')],
+ C('archive','challenge','insight','Ask for your father’s written orders.','请他拿出父亲的亲笔命令。','uncle','Your father was dying, Ada. I did not ask him for a signature.','你父亲当时快不行了，艾妲。我没找他要签名。'),
+ C('archive','bargain','food','Agree to talk if he unloads the grain now.','只要他现在卸粮，就同意谈。','uncle','I will tell the men to start. I knew we would understand each other.','我叫他们开始卸。我就知道咱们谈得拢。'),
+ C('archive','oath','guard','Have the guard swear to you today.','让守军今天就向你宣誓。',null,'The oath in the yard shakes the candles in their brackets.','院子里的宣誓声震得烛台上的火苗直跳。')],
  archive:[
- C('roll','evidence','resolve','Keep the original to use against Lodren.','把原件留在手里，必要时用来制约叔父。','oren','Keep it flat. Fold it again and the seal will crack.','平放好。再折一次，封蜡就要裂了。'),
- C('roll','disclosed','crown','Send Veyn a copy and ask for a pardon.','把副本送给维恩，向王室请求赦免。','brother','I wonder which of us he’ll forgive first.','不知道他会先宽恕我们中的哪一个。'),
- C('roll','sealed','kin','Seal it away to protect Father’s name.','把收据封存，保全父亲的名声。',null,'Elin warms the wax between his palms before you press the seal.','埃林先用掌心把蜡捂软，你才按下印章。')],
+ C('roll','evidence','resolve','Keep the original. Use it when you must.','原件留在手里，该用的时候再用。','oren','Keep it flat. Fold it again and the seal will crack.','平着放。再折一次，封蜡就要裂了。'),
+ C('roll','disclosed','crown','Send Veyn a copy and ask for a pardon.','送维恩一份副本，求王室赦免。','brother','I wonder which of us he forgives first.','不知道他先宽恕我们两个里的哪一个。'),
+ C('roll','sealed','kin','Seal it away. Let your father keep his name.','封存起来，让父亲保住名声。',null,'Elin warms the wax in his hands before you press the seal.','埃林用掌心把蜡捂软，你才按下印章。')],
  roll:[
- C('brother','roll','empathy','Put the village debts on the council agenda.','同意让奥伦当众宣读欠农户的账。','oren','I’ll need my good spectacles. Some of these names are very small.','那得找出我那副好眼镜。有些名字写得很小。'),
- C('brother','private','insight','Keep the debts private until the harvest.','等到秋收后再公开欠账。','oren','I’ll leave room for another column, then.','那我再留一栏空白吧。')],
+ C('brother','roll','empathy','Let Oren read the debts aloud at council.','让奥伦在议事时把欠账念出来。','oren','I will need my good glasses. Some names are very small.','那得找出我那副好眼镜。有些名字写得太小。'),
+ C('brother','private','insight','Keep the debts quiet until harvest.','欠账的事压到秋收以后。','oren','Then I will leave another column empty.','那我再留一栏空白。')],
  brother:[
- C('tovan','partner','kin','Ask Elin to stay and govern with you.','请埃林留下，与你共同治理寒鸦堡。','brother','Then I want a chair of my own at that table.','那我得在那张桌旁有自己的椅子。'),
- C('tovan','volunteer','crown','Offer him the embassy with a written date of return.','请他出使王都，承诺把归期写进文书。','brother','Three months. I want to be home before the river floods.','三个月。我要在河水上涨前回家。'),
- C('tovan','escape','resolve','Help him slip away to Mother’s village in the west.','帮他悄悄离堡，去西边母亲的故乡。',null,'By nightfall Elin is on the western road. His horse leaves the only tracks.','入夜时，埃林已踏上西去的路。雪地里只有一行马蹄印。')],
+ C('tovan','partner','kin','Ask Elin to stay and rule with you.','请埃林留下，和你一起治理。','brother','Then I want my own chair at that table.','那我要在那张桌旁有自己的椅子。'),
+ C('tovan','volunteer','crown','Send him to court, with the date of his return in writing.','送他出使王都，把归期写进文书。','brother','Three months. I want to be home before the river rises.','三个月。河水涨起来之前我要到家。'),
+ C('tovan','escape','resolve','Help him slip west to your mother’s village.','帮他悄悄往西，去母亲的村子。',null,'By nightfall Elin is on the western road. Only his tracks in the snow.','入夜时，埃林已上了西去的路。雪地里只有他一行蹄印。')],
  tovan:[
- C('night','witness','empathy','Sign the lease and ask Tovan to testify.','签下租契，请托文明天出面作证。','tovan','I’ll be there at dawn. Can I bring her along?','天一亮我就到。我能带她一起来吗？'),
- C('night','anon','insight','Keep his name out of it and use the letter alone.','替托文保密，只用信件作证。','tovan','Burn the envelope, please. My sister wrote the address.','请把信封烧掉。上面的地址是我妹妹写的。')],
+ C('night','witness','empathy','Sign the lease and ask Tovan to speak.','签下租契，请托文出面作证。','tovan','I will be there at dawn. Can I bring her?','天一亮我就到。我能带她一起来吗？'),
+ C('night','anon','insight','Keep his name out of it. Use the letter alone.','藏住他的名字，只用这封信。','tovan','Burn the envelope, please. My sister wrote the address.','信封请烧掉。地址是我妹妹写的。')],
  night:[
- C('council','secured','resolve','Put Saef in charge of the gate until morning.','天亮前，把城门交给赛芙看管。','captain','I’ll take my breakfast there. Save me a crust.','我就在门口吃早饭了。记得给我留块面包边。'),
- C('council','paid','guard','Pay the riders in grain to stay neutral.','用粮食抵军饷，换取骑兵保持中立。',null,'A rider sends back a loaf, still warm, as a token of agreement.','一名骑兵送回一条还热着的面包，表示成交。',{food:1,insight:1}),
- C('council','royal','crown','Wake Veyn and ask for the Queen’s protection.','叫醒维恩，请求王室保护。','envoy','I shall bring the letter to the table myself.','这封信，明天我亲自带上议事桌。')],
+ C('council','secured','resolve','Put Saef on the gate until morning.','天亮之前，城门交给赛芙。','captain','I will eat my breakfast there. Save me a crust.','我在门口吃早饭。给我留块面包边。'),
+ C('council','paid','guard','Pay the riders in grain to stay out of it.','用粮抵饷，让骑兵别掺和。',null,'A rider sends back a warm loaf to say the deal is done.','一个骑兵送回一条热面包，算是成交了。',{food:1,insight:1}),
+ C('council','royal','crown','Wake Veyn and ask for the Queen’s protection.','叫醒维恩，求女王庇护。','envoy','I will bring the letter to the table myself.','那封信，明天我亲自带上桌。')],
  council:[
- C('pact','pact','empathy','Propose a winter council with Elin and Saef.','提议与埃林、赛芙共组冬季议会。',null,'You lay three seals on the table. Lodren counts them twice.','你把三枚印章摆上长桌。洛铎数了两遍。',{guard:2,food:1,partner:1,pledge:1}),
- C('crown','crownDeal','crown','Accept royal protection and negotiate Elin’s return.','接受王室保护，谈妥埃林的归期。',null,'Veyn unrolls a treaty. You turn straight to the last clause.','维恩展开条约。你径直翻到最后一条。',{crown:2,present:1,letter:1}),
- C('pact','forced','resolve','Use the receipt to make Lodren step down.','用收据迫使叔父交出指挥权。',null,'You slide the receipt across the table, face down.','你将收据正面朝下，推到长桌对面。',{guard:2,resolve:2,evidence:1,present:1}),
- C('charter','charter','insight','Offer the valley a charter for the seven mills.','给谷里的农户签发七座磨坊的特许状。','ada','Oren, turn to a clean page. Mara, pull up a chair.','奥伦，翻到空白页。玛拉，搬把椅子来。',{empathy:3,seed:1,roll:1,witness:1}),
- C('regent','regent','food','Offer Lodren the regency in exchange for grain.','用摄政权换粮，争取把任期定为三年。',null,'You mark the beginning and the end of the term in ink.','你用墨水标出任期的起止日期。')],
- pact:[C('endPact','signed','kin','Sign beside your brother.','在弟弟的名字旁签字。',null,'Elin passes you the pen. His fingers are stained with ink.','埃林把笔递给你，手指上沾满了墨水。')],
- crown:[C('endCrown','signed','insight','Press the raven seal into the wax.','把寒鸦印按进封蜡。',null,'For once, the bird comes out straight.','这回，乌鸦总算印得端端正正。')],
- regent:[C('endRegent','signed','resolve','Hand over the keys and keep the signed copy.','交出钥匙，收好签了字的副本。',null,'The ring of keys leaves a red line across your palm.','钥匙环在你的掌心留下一道红印。')],
- charter:[C('endCharter','signed','empathy','Let Mara sign first.','请玛拉第一个签字。',null,'She signs with a floury thumb. You press yours beside it.','她用沾着面粉的拇指按了手印。你紧挨着她，也按了一个。')]
+ C('pact','pact','empathy','Propose a winter council with Elin and Saef.','提议与埃林、赛芙共组冬季议会。',null,'Three seals on the table. Lodren counts them twice.','三枚印章摆上桌。洛铎数了两遍。',{guard:2,food:1,partner:1,pledge:1}),
+ C('crown','crownDeal','crown','Take the Queen’s protection and settle Elin’s return.','接受王室保护，谈定埃林的归期。',null,'Veyn unrolls the treaty. You go straight to the last clause.','维恩展开条约。你直接翻到最后一条。',{crown:2,present:1,letter:1}),
+ C('pact','forced','resolve','Use the receipt to strip Lodren of his command.','用收据逼叔父交出指挥权。',null,'You slide the receipt across the table, face down.','你把收据正面朝下推过桌面。',{guard:2,resolve:2,evidence:1,present:1}),
+ C('charter','charter','insight','Give the valley a charter for the seven mills.','给山谷的七座磨坊发一份特许状。','ada','Oren, a clean page. Mara, pull up a chair.','奥伦，翻一页空白。玛拉，搬把椅子来。',{empathy:3,seed:1,roll:1,witness:1}),
+ C('regent','regent','food','Offer Lodren the regency for grain, three years only.','用摄政换粮，只给三年。',null,'You write the first day and the last day in ink.','你用墨水写下第一日和最后一日。')],
+ pact:[
+ C('endPact','signed','kin','Set the seal beside your brother’s name.','把印章盖在弟弟的名字旁边。',null,'The wax takes both names. Neither one is small.','封蜡上落下两个名字。谁也不比谁小。')],
+ regent:[
+ C('ward','regency','food','Let Oren write the date, and leave it blank.','让奥伦写日期，先空着。',null,'Oren puts the pen down without touching the page.','奥伦放下笔，没碰那张纸。'),
+ C('endRegent','signed','resolve','Sign for three years and keep the key yourself.','签下三年，钥匙自己收着。','captain','Three years. I will count them out loud if you like.','三年。你要是愿意，我一年一年数给你听。')],
+ ward:[
+ C('endWard','signed','kin','Keep the page blank. Rule as long as he allows it.','守着这张空白页，他说你行，你才坐得稳。',null,'Your uncle folds the page and puts it in his own sleeve.','叔父把那张纸折起来，收进自己的袖子。'),
+ C('endWard','withheld','resolve','Fill in the date yourself and hand him the pen.','自己把日期填上，再把笔递回他手里。','captain','He will not like it. I will have the guard changed before dawn.','他不会高兴。天亮前我会把守卫换掉。')],
+ crown:[
+ C('endCrown','signed','insight','Sign the treaty with the date of his return.','签下条约，把归期写进去。',null,'Veyn reads the date aloud so the whole table hears it.','维恩把归期大声念了一遍，让整桌人都听见。')],
+ charter:[
+ C('endCharter','signed','empathy','Put every miller’s name on the charter.','把每个磨坊主的名字都写进特许状。','mara','Write small. There are a lot of us.','字写小点。我们人多。')],
 };
 const ravenQuests=[
  // id, name, description, active nodes
@@ -733,17 +767,17 @@ const ravenItems={
 const ravenKit={ration:'pledge',oath:'pledge',letter:'letter',seed:'seed',evidence:'evidence',roll:'roll',witness:'witness'};
 const ravenTerms={present:['Elin at home','埃林在堡内'],partner:['Elin as partner','与埃林约定共治']};
 scene('ward',3,'A Blank Space','council',`
-uncle|Three years? Ask your captain how many men would turn me out in three years.|三年？你问问队长，到时候有几个人愿意赶我走。
-captain|I can give you my word, my lady. I can’t give you theirs.|我能向你保证，领主。我替不了他们。
-oren|There’s a space here for the date.|这儿还空着一栏，要填日期。
-uncle|Leave it. I’ll know when she’s ready.|空着吧。她什么时候能独当一面，我心里有数。
+uncle|Three years? Ask your captain how many men would turn me out in three years.|三年？你问问队长，三年后有几个人肯把我赶走。
+captain|I can promise you my word, my lady. Not theirs.|我能给你我的承诺，领主。别人的，我给不了。
+oren|There is a space here for the date.|这儿还空着一栏，要填日期。
+uncle|Leave it. I will know when she is ready.|空着。她什么时候能独当一面，我心里有数。
 ada|Open the granary first. I want to see bread in their hands.|先开粮仓。我要亲眼看着面包发到他们手里。
 `);
 scene('endWard',4,'The Empty Line','study',`
--|Oren brings the contract after supper. A drop of gravy has fallen where the date should be.|晚饭后，奥伦送来了契约。该填日期的地方，落了一滴肉汁。
+-|Oren brings the contract after supper. A drop of gravy has fallen where the date should be.|晚饭后奥伦送来契约。该填日期的地方落了一滴肉汁。
 oren|Shall I make you a clean copy?|要我再誊一份干净的吗？
 ada|No. I want to remember what dinner cost.|不用。我想记住这顿饭花了多少代价。
--|In the silence after the sixth bell, you open a fresh ledger and begin to write down names.|第六声钟后的寂静里，你翻开新账本，开始记下一个个名字。
+-|In the silence after the sixth bell, you open a fresh ledger and begin to write down names.|第六声钟后的安静里，你翻开新账本，开始记下一个个名字。
 `);
 ravenChoices.ward=[C('endWard','signed','kin','Sign once the last household has eaten.','等最后一户人家也吃上饭，再签字。',null,'You sign. Oren leaves the date blank.','你签下名字。奥伦没填那个日期。')];
 ravenEndings.endWard=['空白的期限','You buy a winter of bread. Your uncle sets the date of your return.','你换来了一冬的口粮。何时还政，由叔父说了算。'];
@@ -1207,6 +1241,29 @@ function undo(){
  else return;
  render();
 }
+function replayRoute(route){
+ let s=start();
+ for(const i of route){const n=decide(s,i);if(!n)return null;s=n}
+ return s;
+}
+function remakeRows(){
+ const out=[];let s=start(),k=0;
+ for(const i of state.route){
+  const c=choices[s.node]?.[i],sc=scripts[s.node];if(!c)break;
+  const bg=(sc.lines[0]||{}).bg;
+  out.push({k:k++,step:k,day:'Day '+sc.day,place:places[bg]?places[bg][1]:'',en:c.en,zh:c.zh});
+  const n=decide(s,i);if(!n)break;s=n;
+ }
+ return out;
+}
+function rewindTo(k){
+ const keep=Math.max(0,Math.min(k,state.route.length));
+ const s=keep===0?start():replayRoute(state.route.slice(0,keep));
+ if(!s)return false;
+ s.pending=null;s.line=scriptFor(s).length;
+ state=s;render();
+ return true;
+}
 function choose(i){
  if(lineNow()||$('modal').open)return;
  const n=decide(state,i);if(!n)return;
@@ -1320,7 +1377,7 @@ function transcript(){
  return log;
 }
 function modal(type){
- $('title').textContent=({profile:'人物志',quest:'任务手记',settings:'阅读设置',history:'对话与抉择',save:'存档与读档',restart:'重新开始',load:'读取存档',words:'单词本'})[type];
+ $('title').textContent=({profile:'人物志',quest:'任务手记',settings:'阅读设置',history:'对话与抉择',save:'存档与读档',restart:'重新开始',load:'读取存档',words:'单词本',remake:'重塑抉择'})[type];
  const box=$('body');box.replaceChildren();
  if(type==='profile'){
   box.innerHTML=`<div class="grid">${numbers(state)}</div>`+Object.entries(cast).filter(([id])=>book.players.includes(id)).map(([id,[name,cn,role,bio]])=>seen.has(id)?`<article class="bio"><img data-person="${id}" alt=""><div><small>${cn} · ${role}</small><h3>${name}</h3><p>${bio}</p></div></article>`:`<article class="bio"><div class="unknown-person" aria-hidden="true">?</div><div><h3>???</h3><p>尚未遇见</p></div></article>`).join('');
@@ -1355,6 +1412,12 @@ function modal(type){
    for(const b of box.querySelectorAll('[data-del]'))b.onclick=()=>{toggleWord(b.dataset.del,'');modal('words')};
    $('words-clear').onclick=()=>{if(!words.length)return;if(!window.confirm('清空单词本里的 '+words.length+' 个单词？'))return;words=[];wordSet=new Set();saveWords();markLine();modal('words')};
   }
+ }else if(type==='remake'){
+  const rows=remakeRows();
+  box.innerHTML='<p>下面每一行都是你做过的抉择。点一行，就回到那一刻重新选。</p>'
+   +(rows.length?rows.map(r=>`<article class="rewind"><small>第 ${r.step} 次抉择 · ${r.day} · ${r.place}</small><h3 lang="en">${esc(r.en)}</h3><p>${esc(r.zh)}</p><div class="word-tools"><button class="action" data-rewind="${r.k}">回到这里重选</button></div></article>`).join(''):'<p>你还没有做过任何选择，先往前读一读吧。</p>');
+  if(rows.length)box.insertAdjacentHTML('beforeend','<p>回退后，那次抉择之后的路会作废，书签和已经解锁的结局会保留。</p>');
+  for(const b of box.querySelectorAll('[data-rewind]'))b.onclick=()=>{const k=+b.dataset.rewind;$('modal').close();if(!rewindTo(k))say('这一步回不去了')};
  }else if(type==='save'){
   const slot=read('bookmark'),s=unpack(slot);
   box.innerHTML=`<p>当前进度 · ${point(state)}</p><p>逐句自动保存，另存的书签不会随剧情前进。</p>
@@ -1382,6 +1445,7 @@ $('voice').onclick=()=>{const l=lineNow();if(!l)return;armed=true;playLine(l)};
 $('line-button').onclick=$('next').onclick=step;
 $('line-text').addEventListener('click',e=>{const el=e.target.closest('.w');if(!el)return;e.stopPropagation();e.preventDefault();armed=true;wordPop(el);});
 $('back').onclick=$('return').onclick=undo;
+$('remake').onclick=$('epi-remake').onclick=()=>modal('remake');
 $('translate').onclick=()=>showTranslation($('translation').hidden);
 $('expand').onclick=()=>{expanded=!expanded;hud()};
 $('identity').onclick=()=>modal('profile');
