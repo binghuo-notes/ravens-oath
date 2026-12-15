@@ -76,16 +76,18 @@ nav button,.hud,#delta{background:linear-gradient(118deg,#101e30ec,#102230ce);bo
 h1{font:normal 36px/1.15 var(--serif);margin:10px 0 0;text-shadow:0 2px 8px #0006}
 #choices,#body{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cdb17c88 transparent}
 #choices{padding:5px 5px 5px}
-.option,.ending{background:linear-gradient(120deg,#12283aed,#0f1e30f5);border:1px solid #caae7794;border-radius:9px}
+.option,.ending{background:linear-gradient(108deg,#faf6ecef,#f4f1e6e6 56%,#e6ebe4dd);border:1px solid #b89c67a6;border-radius:11px;box-shadow:0 8px 22px #050c1629;color:#182f38}
 .option{display:grid;grid-template-columns:1fr 59px;align-items:center}
 .option+.option{margin-top:10px}
 .choice{display:flex;align-items:center;gap:18px;text-align:left;padding:13px 8px 13px 20px;width:100%}
-.option.locked{border-color:#9caaad61;background:#141f2ce6}
+.option.locked{border-color:#b89c6740;background:#ece7dcb8;box-shadow:none;color:#5a6b6e}
 .locked .choice{opacity:.78}
-.number{width:29px;height:29px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;border:1px solid #dabc7f6b;color:var(--gold);font:18px var(--serif)}
+.number{width:29px;height:29px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;border:1px solid #b08b4c8c;color:#8a6b34;font:18px var(--serif)}
 .number svg{width:15px}.english{font:calc(var(--font) + 1px)/1.23 var(--serif)}
 .tr{width:38px;height:38px;font-size:15px}
-.meaning{grid-column:1/-1;padding:0 14px 13px 66px;font-size:15px;line-height:1.65;color:var(--gold)}
+.meaning{grid-column:1/-1;padding:0 14px 13px 66px;font-size:15px;line-height:1.65;color:#3f5a63}
+.option .met{color:#2c6b58}.option .needed{color:#9c4a2f}.option .tr{background:#1c4c5314;color:#1c4c53;border-color:#1c4c5340}
+.option.locked .number{border-color:#9aa59f66;color:#7d8a86}
 .gates,.effects{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:6px;font:12px/1.4 var(--sans)}
 .gates:empty,.effects:empty{display:none}
 .effects span,.met{color:#b0dfcf}.effects .minus,.needed{color:#ffbf9b}
@@ -109,7 +111,7 @@ article .tr{float:right;margin:3px 0 7px 12px}
 input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18%;background:#122537;border:1px solid var(--line);color:var(--gold);border-radius:30px;padding:12px 20px;opacity:0;visibility:hidden;pointer-events:none;font-size:13px;width:max-content;max-width:90%}
 #toast.on{opacity:1;visibility:visible}
-@media(hover:hover){nav button:hover,.action:hover,.tr:hover,#translate:hover,#close:hover{background:#81653866}.option:has(.choice:enabled:hover){border-color:var(--gold);background:#19364b}#next:hover svg{transform:translateX(4px)}}
+@media(hover:hover){nav button:hover,.action:hover,.tr:hover,#translate:hover,#close:hover{background:#81653866}.option:has(.choice:enabled:hover){border-color:#8a6b34;background:#fffdf6}#next:hover svg{transform:translateX(4px)}}
 @media(min-width:941px) and (max-width:1390px){#decision{top:165px}}
 @media(min-width:1391px){#decision{top:150px}}
 
@@ -267,6 +269,24 @@ input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
 #dialogue{bottom:max(14px,env(safe-area-inset-bottom));width:min(1000px,calc(100% - 24px));margin-inline:auto;padding-left:20px;padding-right:20px;border:1px solid #c8b68c4d;border-radius:14px;box-shadow:0 10px 30px #050c1659;background:linear-gradient(#0b1623d9,#0a1421f2)}
 .talking #dialogue{background:linear-gradient(105deg,#f9f4e9e6,#f6f3eae0 55%,#e3eae7da);border:1px solid #b89c67a6;box-shadow:0 10px 30px #050c1633}
 @media(max-width:540px){#dialogue{width:calc(100% - 16px);padding-left:14px;padding-right:14px;border-radius:12px}}
+/* ===== 结局：独立全屏页，不占用对话框与选择面板，结局阶段不显示属性数值 ===== */
+#game.ending .hud #primary,#game.ending .hud #extra,#game.ending #delta{display:none}
+#game.ending #decision,#game.ending #dialogue{display:none}
+#epilogue{position:fixed;inset:0;z-index:90;overflow-y:auto;overscroll-behavior:contain;background:#07111c;color:var(--ivory)}
+#epilogue[hidden]{display:none}
+#epilogue .epi-scene{position:fixed;inset:0;background-size:cover;background-position:center;opacity:.5}
+#epilogue .epi-veil{position:fixed;inset:0;background:linear-gradient(#07111ccd,#08151fb0 32%,#07111cf2 76%,#050e16fa)}
+#epilogue .epi-inner{position:relative;z-index:1;width:min(720px,calc(100% - 44px));margin:0 auto;padding:max(46px,8vh) 0 max(36px,6vh);text-align:center}
+.epi-mark{font:12px var(--sans);letter-spacing:.42em;text-transform:uppercase;color:#c9ab74}
+.epi-title{font:normal clamp(29px,5.4vw,44px)/1.18 var(--serif);margin:15px 0 7px;text-shadow:0 3px 18px #000000a6}
+.epi-cn{font:15px var(--sans);letter-spacing:.24em;color:#dcc9a1}
+.epi-rule{width:62px;height:1px;margin:25px auto 30px;background:linear-gradient(90deg,transparent,#c9ab74aa,transparent)}
+.epi-body p{font:19px/1.86 var(--serif);color:#f3ecdc;margin:0 0 13px;text-shadow:0 2px 12px #00000073}
+.epi-body p[lang="zh-CN"]{font:14.5px/1.95 var(--sans);color:#b7c7c5;margin:-2px 0 21px}
+.epi-actions{display:flex;flex-wrap:wrap;gap:11px;justify-content:center;margin-top:32px}
+.epi-actions .action{margin:0;padding:11px 21px;border-radius:999px;background:#0d1f2ba6;border:1px solid #c8b68c8c;color:#f0e2c4;font:14px var(--sans);letter-spacing:.08em}
+.epi-actions .action:hover{background:#16303fd9;border-color:#e2c798}
+@media(max-width:540px){#epilogue .epi-inner{width:calc(100% - 30px)}.epi-body p{font-size:17px;line-height:1.8}.epi-body p[lang="zh-CN"]{font-size:13.5px;line-height:1.9}}
 </style>
 </head>
 <body>
@@ -320,6 +340,21 @@ input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
  </section>
 </main>
 <dialog id="modal"><div class="modal-title"><h2 id="title"></h2><button id="close" aria-label="关闭" data-icon="close"></button></div><div id="body"></div></dialog>
+<section id="epilogue" hidden aria-label="结局">
+ <div class="epi-scene" id="epi-scene"></div><div class="epi-veil"></div>
+ <div class="epi-inner">
+  <p class="epi-mark" lang="en">Ending</p>
+  <h2 class="epi-title" id="epi-title" lang="en"></h2>
+  <p class="epi-cn" id="epi-cn"></p>
+  <div class="epi-rule"></div>
+  <div class="epi-body" id="epi-body"></div>
+  <div class="epi-actions">
+   <button class="action" id="epi-review">回顾抉择</button>
+   <button class="action" id="epi-tasks">任务结果</button>
+   <button class="action" id="epi-again">重新开始</button>
+  </div>
+ </div>
+</section>
 <div id="toast" role="status"></div>
 <div id="wordpop" role="dialog" aria-label="单词释义" hidden></div>
 <script src="dict.js"></script>
@@ -585,6 +620,35 @@ const ravenEndings = {
  endCharter:['七座磨坊','The valley holds the mills. For the first time, it has a vote.','磨坊归山谷里的人管了。从今往后，他们也有了一票。']
 };
 
+/* 结局正文：在结局页里按段落呈现，每段 [英文, 中文] */
+const ravenEpilogue={
+ endPact:[
+  ['Winter comes in hard and the storerooms hold. Two hands sign the same page, and neither of you has to stand alone at the long table.','严冬压下来，粮仓却撑住了。同一页纸上落着两个名字，长桌尽头再没有人需要独自站着。'],
+  ['Elin takes the morning accounts, you take the night watch. The chair beside your father’s stays exactly where he put it.','埃林管早晨的账，你守夜里的门。父亲那把椅子旁边，那把椅子一直摆在他当年放的位置。'],
+  ['On the seventh stroke the valley hears two people counting. Nobody has yet asked whose name goes first on the next page.','第七声钟响时，山谷听见两个人一起数。至于下一张纸上谁的名字在前，还没有人问起。']
+ ],
+ endCrown:[
+  ['The riders leave at dawn with the sealed treaty. Your copy goes into the desk, and the key stays on your belt until spring.','骑手带着盖了印的条约，天一亮就出发。你那份锁进书桌，钥匙在你腰上挂到开春。'],
+  ['Three months is a short winter. The bridge is mended, the grain is counted twice, and the bell keeper is paid in advance.','三个月是个短冬。石桥修好了，粮数清点了两遍，敲钟人的工钱提前付了。'],
+  ['On the day your brother comes back he will find the seventh stroke already fixed. What he does with his own key is a question for another season.','弟弟回来的那天，会发现第七声已经修好了。至于他自己那把钥匙要开哪扇门，是下一个季节的题目。']
+ ],
+ endRegent:[
+  ['Your uncle keeps his word because a signed copy sits in a locked desk. Saef counts the days with you, out loud, every evening.','叔父守约，是因为有一份签过字的文书锁在书桌里。每天傍晚，赛芙都和你一起把日子数出声来。'],
+  ['The valley pays its tithe on time. Nobody thanks a regent, which is how you know it is going well.','山谷按时缴税。没有人会向摄政道谢，这反倒说明一切顺当。'],
+  ['You mark the calendar in your father’s study. Three years of small crosses, and then a morning when the seventh stroke is yours to give.','你在父亲的书房里划日历。三年的小叉，然后会有一个早晨，第七声钟由你来敲。']
+ ],
+ endCharter:[
+  ['The charter is short. Mara reads it twice before she signs, and Tovan carries it up to the tower with flour still on the corner.','契据很短。玛拉签之前读了两遍，托文把它送上西塔时，纸角还沾着面粉。'],
+  ['The seven wheels turn while the snow goes. Bread costs less by the second week, and the millers stop asking who owns the water.','雪化的时候，七架水轮一起转。第二周起面包便宜了，磨坊的人也不再问水是谁的。'],
+  ['At the seventh stroke the bells answer the wheels. It is not a grand sound. It is a sound that will be repeated next spring, and the spring after that.','第七声钟响起时，钟声应着水轮。那不是个了不起的声响。它是明年春天还会响一次、后年春天也会再响一次的声响。']
+ ],
+ endWard:[
+  ['The granary empties slower than it should, and the ledger stays open on the desk with one line left blank.','粮仓空得比预想的慢。账簿一直摊在书桌上，那一栏始终空着。'],
+  ['Oren asks once whether you want the date written in. You tell him to leave it. Bread keeps the castle quiet through the cold months.','奥伦问过一次，要不要把日期填上。你让他空着。面包让整座堡在整个寒冬里安静下来。'],
+  ['By the thaw the blank line has become the loudest thing in the study. Nobody in the hall mentions it. Everybody counts.','雪化的时候，那栏空白成了书房里最响的东西。大厅里没有人提起。人人都心里有数。']
+ ]
+};
+
 const ravenStats={
  insight:['Insight','洞察','eye'],resolve:['Resolve','决断','shield'],empathy:['Empathy','共情','heart'],
  crown:['Crown','王室信任','crown'],guard:['Guard','守军支持','shield'],kin:['Family','家人信任','heart'],food:['Stores','粮储','wheat']
@@ -686,7 +750,7 @@ ravenEndings.endWard=['空白的期限','You buy a winter of bread. Your uncle s
 ravenQuests.at(-1)[3].push('ward');
 const holdTerm=s=>s.resolve>=2||s.guard>=2;
 const ravenBook={id:'raven',name:'The Raven’s Oath',cn:'寒鸦之誓',hero:'ada',first:'mourning',stats:ravenStats,choices:ravenChoices,
- quests:ravenQuests,side:ravenSide,endings:ravenEndings,items:ravenItems,kit:ravenKit,terms:ravenTerms,
+ quests:ravenQuests,side:ravenSide,endings:ravenEndings,epilogue:ravenEpilogue,items:ravenItems,kit:ravenKit,terms:ravenTerms,
  players:Object.keys(cast),summary:'艾妲在父亲葬礼后接过北境领地。守住继承权，也要给弟弟一个交代。',
  guide:'共治需要守军签名册、埃林同意、守军支持 2 和粮储 1。若要出使，需拿到女王原信、王室信任 2，且埃林仍在堡内。摄政任期能否写死，取决于决断或守军支持能否达到 2。'};
 
@@ -769,20 +833,37 @@ const millChoices={
  C('ovenEnd','oven','trust','Open a village bakery with the castle cooks.','与城堡厨子合开村里的公共面包房。','captain','I’ll get the fire going.','我来生火。',{flour:2,trust:1,sack:1}),
  C('soupEnd','soup','flour','Make barley soup and save what you can for breakfast.','熬一锅大麦汤，尽量留点粮食当早饭。',null,'You bring out the biggest pot you own.','你搬出了家里最大的一口锅。')]
 };
+const millEpilogue={
+ riverEnd:[
+  ['The water comes down the channel before the sun clears the hill, and the first wheel turns with nothing in its way.','太阳还没翻过山，水就下来了。第一架水轮转起来，谁也没有拦它。'],
+  ['The upstream farms pay for their hours now. Some pay in coin, most in grain, all of them on time.','上游的农户如今按时段付钱。有的给钱，多数给粮，都按时。'],
+  ['Mara keeps a tally on the wall by the door. The mornings are hers again, and the river has stopped being an argument.','玛拉在门边的墙上画着记号。早晨又归她了，河也不再是件要争的事。']
+ ],
+ ovenEnd:[
+  ['The queue starts before light. Somebody brings a stool for the old woman at the end of it, and the bread goes in order of arrival.','天不亮就有人排队。有人给排在最后的老人搬了张凳子，面包按到的先后发。'],
+  ['The loaves are smaller than the ones your mother used to pull out. Nobody complains about that. Nobody goes home with an empty basket either.','面包比母亲当年烤出来的小。没有人抱怨。也没有人提着空篮子回家。'],
+  ['By the last week of winter there is a rota nailed to the wall, in three different hands. The smallest cup on the shelf is still the one that gets used first.','到了冬天最后一周，墙上钉了张轮值的表，三种笔迹。架子上最小的那只杯子，还是最先被拿走的。']
+ ],
+ soupEnd:[
+  ['The pot is thin and the queue is long, but everyone gets a cup and the children get theirs first.','锅里的汤很稀，队伍很长，但人人都有一碗，孩子先舀。'],
+  ['Tomorrow the stores will be counted again, and the count will be worse. Tonight the hall is warm and somebody is singing badly by the fire.','明天粮还要再清点一次，数目只会更难看。今晚大厅是暖的，有人在火边跑调地唱。'],
+  ['You keep the smallest cup for yourself. It is not a gesture. It is arithmetic, and everyone at the table can read it.','最小的那只杯子留给你自己。这不是做姿态。这是算术，桌上每个人都看得懂。']
+ ]
+};
 const millBook={id:'mill',name:'First Water',cn:'第一股水',hero:'mara',first:'wheel',summary:'一年前的冬天，玛拉的水轮停了。天黑前，三十户人家都在等她的面包。',
  guide:'重启磨坊需要水量 2、乡邻支持 2、水权契据，且没把水借给洛铎。开公共面包房需要面粉 2、乡邻支持 1 和领粉收条。',players:['mara','tovan','oren','captain','uncle'],
  stats:{water:['Water','水量','water'],flour:['Flour','面粉','grain'],trust:['Trust','乡邻支持','heart']},
  choices:millChoices,items:{deed:['Water deed','水权契据','让奥伦为你誊写有签名的水契。'],sack:['Flour receipt','领粉收条','在厨房签收最后一袋面粉。']},kit:{deed:'deed',sack:'sack'},terms:{free:['Water unpromised','未借出河水']},
  quests:[['river','找出断流的原因','去河边看看，再查阅书记官的租簿。',['wheel','book']],['supplies','为村里筹粮','到厨房找赛芙，在城门口与洛铎交涉。',['kitchenDay','meeting']],['bread','兑现面包的承诺','日落前决定以什么方式让村民吃饱。',['dusk']]],
  side:[['title','保住水权','凭签过字的水契让水轮重新转动。',s=>has(s,'deed'),s=>has(s,'river'),s=>has(s,'deal')]],
- endings:{riverEnd:['头一股活水','The mill wins its mornings back.','磨坊拿回了每天清晨的用水权。'],ovenEnd:['公用面包炉','Thirty families now share an oven.','三十户人家有了共用的面包炉。'],soupEnd:['最小的杯子','No one goes hungry tonight. Tomorrow is still uncertain.','今晚没人挨饿。明天的口粮还没有着落。']}};
+ endings:{riverEnd:['头一股活水','The mill wins its mornings back.','磨坊拿回了每天清晨的用水权。'],ovenEnd:['公用面包炉','Thirty families now share an oven.','三十户人家有了共用的面包炉。'],soupEnd:['最小的杯子','No one goes hungry tonight. Tomorrow is still uncertain.','今晚没人挨饿。明天的口粮还没有着落。']},epilogue:millEpilogue};
 
 
 function C(next,flag,stat,en,zh,who,reply,cn,needs={}){
  return {next,flag,effect:{[stat]:1},en,zh,reply:{who,en:reply,zh:cn},needs}
 }
 const book=location.hash==='#mill'?millBook:ravenBook;
-const {stats,choices,quests,side,endings,items,kit,terms}=book;
+const {stats,choices,quests,side,endings,epilogue,items,kit,terms}=book;
 const keys=Object.keys(stats),endingIDs=Object.keys(endings),special={...items,...terms};
 const has=(s,k)=>s.flags.includes(k);
 const meets=(s,k,v)=>stats[k]?(typeof v==='object'?((v.gt===undefined||s[k]>v.gt)&&(v.lt===undefined||s[k]<v.lt)&&(v.gte===undefined||s[k]>=v.gte)&&(v.lte===undefined||s[k]<=v.lte)):s[k]>=v):k==='present'?!has(s,'escape'):k==='free'?!has(s,'deal'):items[k]?s.bag.includes(k):has(s,k);
@@ -848,7 +929,7 @@ function say(msg){$('toast').textContent=msg;$('toast').classList.add('on');clea
 /* 背景音乐：七首曲目随场景切换（音频外挂 audio/bgm/*.mp3） */
 const score=(()=>{
  const names={bells:'未响的第七声',court:'长桌两端',hearth:'炉边余温',ink:'墨迹未干',tower:'西塔暮色',mill:'水轮初转',light:'融雪'};
- const scenes={envoy:'court',stores:'hearth',seed:'hearth',gate:'court',uncle:'bells',archive:'ink',roll:'ink',brother:'tower',tovan:'ink',night:'ink',council:'court',pact:'tower',regent:'court',ward:'ink',charter:'hearth',crown:'tower',endCrown:'tower',endPact:'light',endRegent:'ink',endCharter:'light',endWard:'bells',wheel:'mill',book:'ink',kitchenDay:'hearth',meeting:'court',dusk:'tower',riverEnd:'light',ovenEnd:'hearth',soupEnd:'tower'};
+ const scenes={envoy:'court',stores:'hearth',seed:'hearth',gate:'court',uncle:'bells',archive:'ink',roll:'ink',brother:'tower',tovan:'ink',night:'ink',council:'court',pact:'tower',regent:'court',ward:'ink',charter:'hearth',crown:'tower',endCrown:'light',endPact:'hearth',endRegent:'ink',endCharter:'hearth',endWard:'tower',wheel:'mill',book:'ink',kitchenDay:'hearth',meeting:'court',dusk:'tower',riverEnd:'light',ovenEnd:'hearth',soupEnd:'tower'};
  const url=id=>'audio/bgm/'+id+'.mp3';
  const btn=$('music'),raw={},cache={};
  let ctx,master,playing,target='bells',busy='',muted=false,volume=32;
@@ -896,6 +977,7 @@ const score=(()=>{
  setTimeout(()=>{load(target).catch(()=>{})},2600);
  return {
   follow(node,bg){const id=node==='mourning'?(bg==='hall'?'court':'bells'):scenes[node]||'bells';if(target!==id){target=id;ui();play()}},
+  finale(){if(target!=='bells'){target='bells';ui();play()}},
   settings(el){
    el.insertAdjacentHTML('afterbegin','<label>音乐音量　<output id="volLabel"></output>　·　'+names[target]+'<input type="range" min="0" max="100" id="vol"></label>');
    const vol=document.getElementById('vol'),label=document.getElementById('volLabel');
@@ -1139,7 +1221,10 @@ function showTranslation(on){
 }
 function render(){
  const l=lineNow(),bg=currentBG(),lines=scriptFor(state),chapter=scripts[state.node],final=endings[state.node];
- score.follow(state.node,bg);
+ const finale=!!final&&!l;
+ $('game').classList.toggle('ending',finale);
+ $('epilogue').hidden=!finale;
+ if(finale)score.finale();else score.follow(state.node,bg);
  stopVoice(); $('voice').disabled=!l; $('voice').title=l?'重听这一句':'当前没有可朗读的台词'; if(l&&speechOn)cueVoice(l);
  if(l?.who && cast[l.who] && !seen.has(l.who)){seen.add(l.who);store('seen',[...seen])}
  if(bg && places[bg] && !galleryScenes.has(bg)){galleryScenes.add(bg);store('galleryScenes',[...galleryScenes])}
@@ -1214,14 +1299,17 @@ function presentChoices(){
  };
 }
 function finish(final){
- if(!found.includes(state.node)){found.push(state.node);store('collection',found)}
- $('prompt').textContent=scripts[state.node].title;
- $('choices').innerHTML=`<div class="ending">
- <img class="ending-image" src="${asset(currentBG())}" alt="结局画面"><div lang="en">${final[1]}</div><p class="end-zh" hidden>${final[0]} · ${final[2]}</p>
- <div class="grid">${numbers(state)}</div>
- <button class="action" id="review">回顾抉择</button> <button class="action" id="tasks">任务结果</button> <button class="action" id="again">重新开始</button></div>`;
- makeToggle($('all-zh'),document.querySelector('.end-zh'));
- $('review').onclick=()=>modal('history');$('tasks').onclick=()=>modal('quest');$('again').onclick=()=>modal('restart');
+ const id=state.node,bg=currentBG();
+ if(!found.includes(id)){found.push(id);store('collection',found)}
+ $('prompt').textContent='';$('choices').replaceChildren();
+ $('epi-scene').style.backgroundImage=`url("${asset(bg)}")`;
+ $('epi-title').textContent=scripts[id].title;
+ $('epi-cn').textContent=final[0];
+ const paras=epilogue[id]||[[final[1],final[2]]];
+ $('epi-body').innerHTML=paras.map(([en,zh])=>`<p lang="en">${en}</p><p lang="zh-CN">${zh}</p>`).join('')
+  +`<p lang="zh-CN">${final[0]}　·　${final[2]}</p>`;
+ $('epi-review').onclick=()=>modal('history');$('epi-tasks').onclick=()=>modal('quest');$('epi-again').onclick=()=>modal('restart');
+ const page=$('epilogue');page.hidden=false;page.scrollTop=0;
 }
 function transcript(){
  const log=[];resumeRoute(state.route,log);
