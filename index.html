@@ -1511,13 +1511,11 @@ async function captureScene(){
  const g=ctx.createLinearGradient(0,0,0,H);
  g.addColorStop(0,'rgba(8,16,26,.46)');g.addColorStop(.38,'rgba(8,16,26,.20)');g.addColorStop(.52,'rgba(5,10,17,.90)');g.addColorStop(.72,'rgba(4,9,15,.96)');g.addColorStop(1,'rgba(3,7,12,.99)');
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- const tag=epiOpen?'Ending':loc();
  const who=epiOpen?'':(l&&l.who&&cast[l.who]?cast[l.who][0]:'');
  const en=epiOpen?($('epi-title').textContent||''):(l?l.en:'');
  const zh=epiOpen?($('epi-cn').textContent||''):(l?(l.zh||''):'');
  ctx.textBaseline='alphabetic';
  ctx.fillStyle='#c8a86a';ctx.font='20px '+serif;ctx.fillText("The Raven's Oath",pad,pad+6);
- ctx.fillStyle='#93a5ab';ctx.font='18px '+serif;ctx.fillText(tag,pad,pad+38);
  const maxW=W-pad*2;
  let y=H*0.63;
  if(who){ctx.fillStyle='#c8a86a';ctx.font='24px '+serif;ctx.fillText(who,pad,y);y+=46}
@@ -1537,8 +1535,6 @@ async function captureScene(){
   for(const ln of zhLines){y+=zs*1.7;ctx.fillText(ln,pad,y)}
  }
  ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
- ctx.fillStyle='#8a9aa1';ctx.font='18px '+serif;
- ctx.fillText('binghuo-notes.github.io/ravens-oath',pad,H-pad);
  shotURL=cv.toDataURL('image/png');
  modal('shot');
 }
