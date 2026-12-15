@@ -1496,11 +1496,12 @@ async function captureScene(){
   try{
    const im=await shotImage($('actor').src);
    const host=$('actors'),hr=host.getBoundingClientRect(),ar=$('actor').getBoundingClientRect();
-   if(hr.width>0&&hr.height>0){
-    const s=W/hr.width,offY=(H-hr.height*s)/2;
+   if(hr.width>0&&hr.height>0&&ar.width>0&&ar.height>0){
+    const s=Math.min((W*0.92)/ar.width,(H*0.70)/ar.height);
     const dw=ar.width*s,dh=ar.height*s;
-    const cx=(ar.left-hr.left+ar.width/2)*s;
-    const by=offY+(ar.top-hr.top+ar.height)*s;
+    let cx=((ar.left-hr.left+ar.width/2)/hr.width)*W;
+    cx=Math.max(dw/2+pad*0.35,Math.min(W-dw/2-pad*0.35,cx));
+    const by=H*0.90;
     ctx.drawImage(im,cx-dw/2,by-dh,dw,dh);
    }
   }catch(e){}
@@ -1512,26 +1513,29 @@ async function captureScene(){
  ctx.textBaseline='alphabetic';
  const ink=(t,x0,y0,lw,c)=>{ctx.lineJoin='round';ctx.miterLimit=2;ctx.strokeStyle='rgba(5,9,15,.62)';ctx.lineWidth=lw;ctx.strokeText(t,x0,y0);ctx.fillStyle=c;ctx.fillText(t,x0,y0)};
  ctx.font='20px '+serif;ink("The Raven's Oath",pad,pad+6,6,'#c8a86a');
- const maxW=W-pad*2;
- let size=42,enLines=[],zhLines=[],zs=26,need=0;
+ const cardX=pad,cardW=W-pad*2,innerPad=46,maxW=cardW-innerPad*2;
+ let size=38,enLines=[],zhLines=[],zs=23,need=0;
  for(;size>=24;size-=2){
-  zs=Math.max(19,Math.round(size*0.62));
+  zs=Math.max(19,Math.round(size*0.58));
   ctx.font=size+'px '+serif;enLines=en?shotWrap(ctx,en,maxW,true):[];
   ctx.font=zs+'px '+serif;zhLines=zh?shotWrap(ctx,zh,maxW,false):[];
-  need=(who?46:0)+enLines.length*size*1.42+(zhLines.length?26+zhLines.length*zs*1.7:0);
-  if(H*0.58+need<=H-pad-34)break;
+  need=(who?40:0)+enLines.length*size*1.38+(zhLines.length?24+zhLines.length*zs*1.65:0);
+  if(need+innerPad*2<=H*0.36)break;
  }
- let y=Math.max(H-pad-34-need,H*0.58);
- const gTop=Math.max(0,y-170),gg=ctx.createLinearGradient(0,gTop,0,H);
- gg.addColorStop(0,'rgba(6,12,20,0)');gg.addColorStop(.5,'rgba(6,12,20,.18)');gg.addColorStop(1,'rgba(6,12,20,.42)');
- ctx.fillStyle=gg;ctx.fillRect(0,gTop,W,H-gTop);
- if(who){ctx.font='24px '+serif;ink(who,pad,y,5,'#c8a86a');y+=46}
- ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=16;ctx.shadowOffsetY=3;
- ctx.font=size+'px '+serif;
- for(const ln of enLines){y+=size*1.42;ink(ln,pad,y,Math.max(4,size*0.11),'#fbf6ea')}
+ const cardH=need+innerPad*2,cardY=H-pad-cardH,r=28;
+ ctx.save();
+ ctx.beginPath();
+ if(ctx.roundRect)ctx.roundRect(cardX,cardY,cardW,cardH,r);else ctx.rect(cardX,cardY,cardW,cardH);
+ ctx.fillStyle='rgba(249,244,233,.91)';ctx.fill();
+ ctx.shadowColor='transparent';ctx.shadowBlur=0;
+ ctx.strokeStyle='rgba(200,168,106,.6)';ctx.lineWidth=2;ctx.stroke();
+ ctx.restore();
+ let y=cardY+innerPad;
+ if(who){ctx.font='24px '+serif;ctx.fillStyle='#8a6d33';ctx.fillText(who,cardX+innerPad,y+16);y+=40}
+ for(const ln of enLines){y+=size*1.38;ctx.font=size+'px '+serif;ctx.fillStyle='#102231';ctx.fillText(ln,cardX+innerPad,y)}
  if(zhLines.length){
-  y+=30;ctx.font=zs+'px '+serif;
-  for(const ln of zhLines){y+=zs*1.7;ink(ln,pad,y,Math.max(4,zs*0.14),'#e4edf0')}
+  y+=24;ctx.font=zs+'px '+serif;ctx.fillStyle='#4d5c66';
+  for(const ln of zhLines){y+=zs*1.65;ctx.fillText(ln,cardX+innerPad,y)}
  }
  ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
  shotURL=cv.toDataURL('image/png');
