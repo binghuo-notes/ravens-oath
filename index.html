@@ -31,6 +31,10 @@ nav{order:2;display:flex;gap:10px}
 nav button,.controls button,.tr,#close{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);color:var(--gold)}
 nav button,.hud,#delta{background:linear-gradient(118deg,#101e30ec,#102230ce);box-shadow:0 6px 22px #080e1b29;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .hud{width:min(358px,36vw);border:1px solid var(--line);border-radius:12px;padding:13px 17px 11px}
+body.hud-off .hud{display:none}
+.shot-frame{margin:0 0 14px}
+.shot-frame img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0a1420}
+.shot-tip{font-size:12px;color:#9fb0b6}
 .who{display:flex;align-items:center;gap:14px}
 #profile{flex:none;width:56px;aspect-ratio:1;border-radius:50%;background:radial-gradient(#9d8969,#48413b);overflow:hidden;border:1px solid var(--gold);box-shadow:0 0 0 3px #1d2830,0 0 0 4px #cfb48570}
 #avatar{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform-origin:top;transform:scale(1.24)}
@@ -308,6 +312,8 @@ input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
    <button id="save" title="存档与读档" aria-label="存档与读档" data-icon="bookmark"></button>
    <button id="music" title="背景音乐" aria-label="背景音乐"></button>
    <button id="words" title="单词本" aria-label="单词本">词</button>
+   <button id="shot" title="截图：台词与人物与场景" aria-label="截图">截</button>
+   <button id="hud-toggle" title="隐藏顶部人物框" aria-label="隐藏顶部人物框">隐</button>
    <button id="settings" aria-label="阅读设置" title="阅读设置" data-icon="settings"></button>
   </nav>
   <section class="hud" aria-label="主角与任务">
@@ -1377,7 +1383,7 @@ function transcript(){
  return log;
 }
 function modal(type){
- $('title').textContent=({profile:'人物志',quest:'任务手记',settings:'阅读设置',history:'对话与抉择',save:'存档与读档',restart:'重新开始',load:'读取存档',words:'单词本',remake:'重塑抉择'})[type];
+ $('title').textContent=({profile:'人物志',quest:'任务手记',settings:'阅读设置',history:'对话与抉择',save:'存档与读档',restart:'重新开始',load:'读取存档',words:'单词本',remake:'重塑抉择',shot:'场景截图'})[type];
  const box=$('body');box.replaceChildren();
  if(type==='profile'){
   box.innerHTML=`<div class="grid">${numbers(state)}</div>`+Object.entries(cast).filter(([id])=>book.players.includes(id)).map(([id,[name,cn,role,bio]])=>seen.has(id)?`<article class="bio"><img data-person="${id}" alt=""><div><small>${cn} · ${role}</small><h3>${name}</h3><p>${bio}</p></div></article>`:`<article class="bio"><div class="unknown-person" aria-hidden="true">?</div><div><h3>???</h3><p>尚未遇见</p></div></article>`).join('');
@@ -1412,6 +1418,12 @@ function modal(type){
    for(const b of box.querySelectorAll('[data-del]'))b.onclick=()=>{toggleWord(b.dataset.del,'');modal('words')};
    $('words-clear').onclick=()=>{if(!words.length)return;if(!window.confirm('清空单词本里的 '+words.length+' 个单词？'))return;words=[];wordSet=new Set();saveWords();markLine();modal('words')};
   }
+ }else if(type==='shot'){
+  const name='寒鸦之誓-'+String(loc()||'场景').replace(/[\\/:*?"<>|\s]+/g,'')+'.png';
+  box.innerHTML='<p>当前这一幕已经合成一张竖图。</p>'
+   +'<figure class="shot-frame"><img src="'+shotURL+'" alt="场景截图"></figure>'
+   +'<div class="word-tools"><a class="action" href="'+shotURL+'" download="'+name+'">保存图片</a></div>'
+   +'<p class="shot-tip">手机上长按图片也能存进相册。</p>';
  }else if(type==='remake'){
   const rows=remakeRows();
   box.innerHTML='<p>下面每一行都是你做过的抉择。点一行，就回到那一刻重新选。</p>'
@@ -1448,6 +1460,89 @@ $('back').onclick=$('return').onclick=undo;
 $('remake').onclick=$('epi-remake').onclick=()=>modal('remake');
 $('translate').onclick=()=>showTranslation($('translation').hidden);
 $('expand').onclick=()=>{expanded=!expanded;hud()};
+/* 顶部人物框可收起 */
+function applyHudOff(){
+ const off=read('hud')==='off';
+ document.body.classList.toggle('hud-off',off);
+ const b=$('hud-toggle');
+ b.textContent=off?'显':'隐';
+ b.title=off?'显示顶部人物框':'隐藏顶部人物框';
+ b.setAttribute('aria-label',b.title);
+}
+$('hud-toggle').onclick=()=>{
+ const off=read('hud')==='off';
+ store('hud',off?'on':'off');
+ applyHudOff();
+ say(off?'顶部人物框已显示':'顶部人物框已隐藏');
+};
+applyHudOff();
+/* 截图：场景 + 人物 + 台词 */
+let shotURL='';
+function shotImage(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
+function shotWrap(ctx,text,maxW,byWord){
+ const parts=byWord?text.split(/\s+/):[...text];
+ const out=[];let line='';
+ for(const p of parts){
+  const t=byWord?(line?line+' '+p:p):line+p;
+  if(ctx.measureText(t).width>maxW&&line){out.push(line);line=byWord?p:p.trim()}else line=t;
+ }
+ if(line)out.push(line);
+ return out;
+}
+async function captureScene(){
+ const W=1080,H=1440,pad=76,serif="'Iowan Old Style','Palatino Linotype',Georgia,'Songti SC','Noto Serif SC',serif";
+ const epiOpen=!$('epilogue').hidden;
+ const l=epiOpen?null:lineNow();
+ let bgSrc='';
+ if(epiOpen){const m=/url\("?([^")]+)"?\)/.exec(getComputedStyle($('epi-scene')).backgroundImage);bgSrc=m?m[1].replace(/^["']|["']$/g,''):''}
+ else bgSrc=$('background').currentSrc||$('background').src;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const ctx=cv.getContext('2d');
+ ctx.fillStyle='#0a1420';ctx.fillRect(0,0,W,H);
+ if(bgSrc){try{const im=await shotImage(bgSrc);const s=Math.max(W/im.width,H/im.height);ctx.drawImage(im,(W-im.width*s)/2,(H-im.height*s)/2,im.width*s,im.height*s)}catch(e){}}
+ if(!epiOpen&&!$('actors').hidden&&$('actor').src){
+  try{
+   const im=await shotImage($('actor').src);
+   const s=Math.min((H*0.58)/im.height,(W*0.62)/im.width);
+   const dw=im.width*s,dh=im.height*s;
+   ctx.drawImage(im,W*0.76-dw/2,H*0.60-dh,dw,dh);
+  }catch(e){}
+ }
+ const g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,'rgba(8,16,26,.46)');g.addColorStop(.38,'rgba(8,16,26,.20)');g.addColorStop(.52,'rgba(5,10,17,.90)');g.addColorStop(.72,'rgba(4,9,15,.96)');g.addColorStop(1,'rgba(3,7,12,.99)');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const tag=epiOpen?'Ending':loc();
+ const who=epiOpen?'':(l&&l.who&&cast[l.who]?cast[l.who][0]:'');
+ const en=epiOpen?($('epi-title').textContent||''):(l?l.en:'');
+ const zh=epiOpen?($('epi-cn').textContent||''):(l?(l.zh||''):'');
+ ctx.textBaseline='alphabetic';
+ ctx.fillStyle='#c8a86a';ctx.font='20px '+serif;ctx.fillText("The Raven's Oath",pad,pad+6);
+ ctx.fillStyle='#93a5ab';ctx.font='18px '+serif;ctx.fillText(tag,pad,pad+38);
+ const maxW=W-pad*2;
+ let y=H*0.63;
+ if(who){ctx.fillStyle='#c8a86a';ctx.font='24px '+serif;ctx.fillText(who,pad,y);y+=46}
+ let size=42,enLines=[],zhLines=[],zs=26;
+ for(;size>=24;size-=2){
+  zs=Math.max(19,Math.round(size*0.62));
+  ctx.font=size+'px '+serif;enLines=en?shotWrap(ctx,en,maxW,true):[];
+  ctx.font=zs+'px '+serif;zhLines=zh?shotWrap(ctx,zh,maxW,false):[];
+  const need=enLines.length*size*1.42+(zhLines.length?26+zhLines.length*zs*1.7:0);
+  if(y+need<=H-pad-34)break;
+ }
+ ctx.shadowColor='rgba(0,0,0,.62)';ctx.shadowBlur=14;ctx.shadowOffsetY=2;
+ ctx.font=size+'px '+serif;ctx.fillStyle='#f7f1e3';
+ for(const ln of enLines){y+=size*1.42;ctx.fillText(ln,pad,y)}
+ if(zhLines.length){
+  y+=30;ctx.font=zs+'px '+serif;ctx.fillStyle='#c6d2d6';
+  for(const ln of zhLines){y+=zs*1.7;ctx.fillText(ln,pad,y)}
+ }
+ ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+ ctx.fillStyle='#8a9aa1';ctx.font='18px '+serif;
+ ctx.fillText('binghuo-notes.github.io/ravens-oath',pad,H-pad);
+ shotURL=cv.toDataURL('image/png');
+ modal('shot');
+}
+$('shot').onclick=()=>{captureScene().catch(()=>say('这一页没截成，再试一次'))};
 $('identity').onclick=()=>modal('profile');
 for(const b of ['quest','history','save','settings','profile','words'])$(b).onclick=()=>modal(b);
 $('close').onclick=()=>$('modal').close();
