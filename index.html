@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111b29">
+<meta name="author" content="风暴厅 · Tom">
+<meta name="copyright" content="© 风暴厅 · Tom · 保留所有权利">
 <title>The Raven’s Oath · 寒鸦之誓</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230c1420'/><text x='16' y='23' font-size='19' font-family='Georgia,serif' text-anchor='middle' fill='%23d9b46d'>R</text></svg>">
 <style>:root{--gold:#f4d59b;--ivory:#fffaed;--line:#d9c09666;--ink:#0e1c29;--font:21px;--serif:"Baskerville","Iowan Old Style","Georgia","Times New Roman","Songti SC",serif;--sans:"Avenir Next","PingFang SC",system-ui,sans-serif;--pad:clamp(20px,4vw,62px);--top:max(26px,env(safe-area-inset-top));--foot:max(26px,env(safe-area-inset-bottom))}
@@ -217,6 +219,7 @@ input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
 .unknown-person{width:72px;height:88px;flex-shrink:0;display:grid;place-items:center;background:#24303a;color:#b7aa91;border:1px solid #746d5e;font:32px Georgia,serif}
 
 .cover-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.cover-actions .cover-enter{margin-top:20px}
+.cover-credit{margin-top:30px;font:11.5px var(--sans);letter-spacing:.22em;color:#cfc4acb3;text-align:center}
 
 .culture-card{width:100%;min-height:160px;padding:20px;text-align:left;background-size:cover;background-position:center;border:1px solid #a58e6b;border-radius:8px;color:#f6ead2;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;cursor:pointer}.culture-card span,.culture-card small{color:#dfcda7;font-size:11px;letter-spacing:.1em}.culture-card strong{font-size:22px}.culture-locked{padding:15px;border:1px dashed #626263;color:#a39f96;border-radius:8px}.culture-detail img{width:100%;max-height:220px;object-fit:cover;border-radius:8px}.culture-detail small{display:block;margin-top:16px;color:#b9a27c;letter-spacing:.12em}.culture-detail p{line-height:1.8}
 
@@ -295,6 +298,8 @@ input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
 .epi-actions{display:flex;flex-wrap:wrap;gap:11px;justify-content:center;margin-top:32px}
 .epi-actions .action{margin:0;padding:11px 21px;border-radius:999px;background:#0d1f2ba6;border:1px solid #c8b68c8c;color:#f0e2c4;font:14px var(--sans);letter-spacing:.08em}
 .epi-actions .action:hover{background:#16303fd9;border-color:#e2c798}
+.epi-credit{margin-top:30px;padding-top:16px;border-top:1px solid #c8b68c33;text-align:center;font:11.5px var(--sans);letter-spacing:.18em;color:#a49a86}
+.epi-credit small{display:block;margin-top:7px;font-size:10.5px;letter-spacing:.14em;color:#8d8574}
 @media(max-width:540px){#epilogue .epi-inner{width:calc(100% - 30px)}.epi-body p{font-size:17px;line-height:1.8}.epi-body p[lang="zh-CN"]{font-size:13.5px;line-height:1.9}}
 </style>
 </head>
@@ -364,6 +369,7 @@ input{display:block;accent-color:#d9b272;width:100%;margin:18px 0}
    <button class="action" id="epi-tasks">任务结果</button>
    <button class="action" id="epi-again">重新开始</button>
   </div>
+  <p class="epi-credit">© 风暴厅 · Tom<small>THE RAVEN'S OATH · ALL RIGHTS RESERVED</small></p>
  </div>
 </section>
 <div id="toast" role="status"></div>
@@ -1599,7 +1605,7 @@ const cover=document.createElement('section');
 cover.className='cover-screen';
 cover.setAttribute('aria-label','故事封面');
 cover.style.backgroundImage=`linear-gradient(0deg,rgba(8,15,24,.48),rgba(8,15,24,.08)),url("${asset('cover-wide')}")`;
-cover.innerHTML=`<div class="cover-content"><p class="cover-kicker">AN INTERACTIVE STORY</p><h1>${book.name}</h1><p class="cover-cn">${book.cn}</p><div class="cover-rule"></div><p class="cover-copy">Every choice leaves its mark.<br><span>每一个选择，都会留下痕迹。</span></p><div class="cover-actions"><button class="cover-enter" id="cover-continue">CONTINUE STORY · 继续阅读</button><button class="cover-enter" id="cover-new">NEW STORY · 开始新故事</button></div></div>`;
+cover.innerHTML=`<div class="cover-content"><p class="cover-kicker">AN INTERACTIVE STORY</p><h1>${book.name}</h1><p class="cover-cn">${book.cn}</p><div class="cover-rule"></div><p class="cover-copy">Every choice leaves its mark.<br><span>每一个选择，都会留下痕迹。</span></p><div class="cover-actions"><button class="cover-enter" id="cover-continue">CONTINUE STORY · 继续阅读</button><button class="cover-enter" id="cover-new">NEW STORY · 开始新故事</button></div><p class="cover-credit">© 风暴厅 · Tom</p></div>`;
 document.body.append(cover);
 cover.querySelector('#cover-continue').onclick=()=>cover.remove();
 cover.querySelector('#cover-new').onclick=()=>{if(!window.confirm('开始新故事会覆盖当前自动进度，已保存的书签和人物、结局收藏会保留。确定重新开始吗？'))return; state=start(); render(); cover.remove();};
